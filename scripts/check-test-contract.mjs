@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+/**
+ * 测试契约覆盖扫描（P0 冒烟 S3 · references/p0-contract.json）：
+ * 对契约表中每条 case，从「检查点 + 预期结果」自动提取关键词
+ * （反引号词元、aria-* 属性、onXxx 事件、英文 prop 名），
+ * 在三库对应组件的测试文件（*.test.* / *.test.harness.*）全文里做匹配，
+ * 输出三库覆盖矩阵与未覆盖清单。
+ *
+ * 用法：
+ *   node WeUI-skill/scripts/check-test-contract.mjs            # 报告（退出码恒 0）
+ *   node WeUI-skill/scripts/check-test-contract.mjs --strict   # 有未覆盖即退出码 1
+ *   --lib=WeUI-vue                                             # 只扫一个库
+ */
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const workspace = resolveWorkspace(here);
+const contract = JSON.parse(readFileSync(join(workspace, "WeUI-skill/references/p0-contract.json"), "utf8"));
+
+function resolveWorkspace(here) {
+  return join(here, "..", "..");
+}
+
+const LIBS = process.argv.find((a) => a.startsWith("--lib="))
+  ? [process.argv.find((a) => a.startsWith("--lib=")).slice(6)]
+  : ["WeUI-react", "WeUI-vue", "WeUI-svelte"];
+const strict = process.argv.includes("--strict");
+
+/** 从一条 case 的文案里提取匹配关键词 */
+function keywordsOf(c) {
+  const text = `${c.checkpoint} ${c.expected}`;
+  const kws = new Set();
+  for (const m of text.matchAll(/`([^`]+)`/g)) {
+    const t = m[1].trim();
+    if (/^[A-Za-z][\w-]*$/.test(t)) kws.add(t.toLowerCase());
+  }
+  for (const m of text.matchAll(/\baria-[\w-]+/g)) kws.add(m[0].toLowerCase());
+  for (const m of text.matchAll(/\bon[A-Z]\w+/g)) kws.add(m[0].toLowerCase());
+  // checkpoint 里的英文词（prop 名等）
+  for (const m of c.checkpoint.matchAll(/[A-Za-z][\w-]{2,}/g)) kws.add(m[0].toLowerCase());
+  // 「中文引语」：测试名常直接引用文案（如「移除标签」「回到顶部」）
+  for (const m of text.matchAll(/[「"]([^」"]{2,12})[」"]/g)) kws.add(m[1].toLowerCase());
+  // 纯中文检查点整体与 2-6 字中文片段：测试名多为描述性中文（如「选中日期」「键盘关闭」）
+  if (/[\u4e00-\u9fa5]/.test(c.checkpoint)) {
+    kws.add(c.checkpoint.replace(/[`'\s]/g, "").toLowerCase());
+    for (const m of c.checkpoint.matchAll(/[\u4e00-\u9fa5]{2,6}/g)) kws.add(m[0]);
+  }
+  return [...kws].filter((k) => k.length >= 2 && !/^(基础|渲染|默认|行为)$/.test(k));
+}
+
+/** 契约规范名 → 库内组件文件名/共享模块（三库目录命名一致，映射一份即可） */
+const NAME_ALIASES = {
+  Checkbox: ["Check"],
+  CheckGroup: ["Check"],
+  Radio: ["Check"],
+  Row: ["Grid"],
+  Layout: ["Skeleton"],
+  AvatarGroup: ["Avatar"],
+  Portal: ["floating"],
+  Floating: ["floating"],
+};
+
+/** 组件名 → 库内测试文件全文：按「组件目录里存在 <Component>.<ext> 文件」解析目录
+ *  （同族组件常共用一个目录，如 Checkbox 在 Check/ 下），聚合全部命中目录的测试文本；
+ *  "floating" 特指顶层共享模块 _floating（浮层内核，无独立目录） */
+const testTextCache = new Map();
+function testTextOf(lib, component) {
+  const key = `${lib}:${component}`;
+  if (testTextCache.has(key)) return testTextCache.get(key);
+  const names = NAME_ALIASES[component] ?? [component];
+  const compRoot = join(workspace, lib, "src/components");
+  const dirs = new Set();
+  for (const name of names) {
+    if (name === "floating") {
+      // 顶层共享模块：components/_floating.test.tsx 等
+      if (existsSync(compRoot)) {
+        for (const f of readdirSync(compRoot)) {
+          if (/^_floating.*\.test\.[tj]sx?$/.test(f)) dirs.add(compRoot);
+        }
+      }
+      continue;
+    }
+    if (existsSync(compRoot)) {
+      for (const d of readdirSync(compRoot, { withFileTypes: true })) {
+        if (!d.isDirectory()) continue;
+        const full = join(compRoot, d.name);
+        for (const f of readdirSync(full)) {
+          // Check.test.ts / Check.tsx / Checkbox.vue 都视作组件文件（去扩展名与 .test 后缀）
+          if (f.replace(/\.(tsx|ts|vue|svelte)$/, "").replace(/\.test$/, "") === name) dirs.add(full);
+        }
+      }
+    }
+  }
+  let text = "";
+  for (const dir of dirs) {
+    for (const f of readdirSync(dir)) {
+      if (/\.test\.[tj]sx?$|test\.harness\.svelte$/.test(f)) text += readFileSync(join(dir, f), "utf8").toLowerCase();
+    }
+  }
+  testTextCache.set(key, text);
+  return text;
+}
+
+const report = {};
+for (const lib of LIBS) {
+  let covered = 0;
+  const gaps = [];
+  for (const comp of contract.components) {
+    const text = testTextOf(lib, comp.component);
+    for (const c of comp.cases) {
+      const kws = keywordsOf(c);
+      const hit = kws.some((k) => text.includes(k));
+      if (hit) covered++;
+      else gaps.push({ id: c.id, checkpoint: c.checkpoint });
+    }
+  }
+  report[lib] = { covered, total: contract.components.reduce((n, c) => n + c.cases.length, 0), gaps };
+}
+
+console.log("P0 契约覆盖扫描（关键词匹配 · 粗粒度）");
+for (const lib of LIBS) {
+  const r = report[lib];
+  const pct = Math.round((r.covered / r.total) * 100);
+  console.log(`\n${lib}: ${r.covered}/${r.total}（${pct}%）`);
+  for (const g of r.gaps) console.log(`  未覆盖 ${g.id} ${g.checkpoint}`);
+}
+
+if (strict) {
+  const gaps = LIBS.flatMap((l) => report[l].gaps.length);
+  if (gaps.some((n) => n > 0)) process.exit(1);
+}
