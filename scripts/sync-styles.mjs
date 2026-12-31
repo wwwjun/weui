@@ -10,6 +10,7 @@
  *   - tokens/<style>/theme.css  ← tokens/*
  *   - src/styles/themes/*.css   ← build-themes.mjs 生成（与库内 `npm run themes` 等价）
  *   - src/styles/style.css      ← style.css 的 import 段 + 各库包名头注释
+ *   - docs/docs.css             ← docs.css（文档站骨架样式，三库逐字节相同）
  *
  * 用法：node scripts/sync-styles.mjs            写入三库
  *       node scripts/sync-styles.mjs --check    只比对不写入，打印差异（退出码 1 = 有差异）
@@ -89,9 +90,10 @@ export function styleFreshness(libRoot) {
     if (!canonicalMap.has(rel)) extra.push(libRel(abs));
   }
 
-  // 2) base.css / recipes / tokens
+  // 2) base.css / recipes / tokens / docs.css（文档站骨架样式）
   for (const [rel, srcRel] of [
     ["src/styles/base.css", "base.css"],
+    ["docs/docs.css", "docs.css"],
     ...STYLE_NAMES.map((n) => [`src/styles/recipes/${n}.css`, `recipes/${n}.css`]),
     ...STYLE_NAMES.map((n) => [`tokens/${n}/theme.css`, `tokens/${n}/theme.css`]),
   ]) {
@@ -127,6 +129,8 @@ export function syncLib(libRoot, libPkg) {
     copyFileSync(abs, dest);
   }
   copyFileSync(join(CANONICAL_ROOT, "base.css"), join(libRoot, "src", "styles", "base.css"));
+  mkdirSync(join(libRoot, "docs"), { recursive: true });
+  copyFileSync(join(CANONICAL_ROOT, "docs.css"), join(libRoot, "docs", "docs.css"));
   for (const name of STYLE_NAMES) {
     copyFileSync(join(CANONICAL_ROOT, "recipes", `${name}.css`), join(libRoot, "src", "styles", "recipes", `${name}.css`));
     copyFileSync(join(CANONICAL_ROOT, "tokens", name, "theme.css"), join(libRoot, "tokens", name, "theme.css"));
