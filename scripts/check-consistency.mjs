@@ -303,6 +303,50 @@ function componentExportsOf(lib) {
   if (consistent && union.size > 0) ok();
 }
 
+// ---------- h) 发布配置一致（changesets + prepack 依赖改写薄壳）----------
+{
+  const RELEASE_COMMON = "WeUI-skill/scripts/shared/release-common.mjs";
+  let consistent = true;
+  for (const lib of [...libs, "WeUI-core", "WeUI-styles"]) {
+    const pkg = JSON.parse(read(lib, "package.json"));
+    for (const script of ["prepack", "postpack", "version", "release"]) {
+      if (!pkg.scripts?.[script]) {
+        fail(`${lib}/package.json 缺少 ${script} 脚本（changesets 发布流程未接入）`);
+        consistent = false;
+      }
+    }
+    if (pkg.scripts?.prepack !== "node scripts/release.mjs pack-rewrite") {
+      fail(`${lib}/package.json prepack 未指向 release.mjs pack-rewrite`);
+      consistent = false;
+    }
+    if (pkg.devDependencies?.["@changesets/cli"] === undefined) {
+      fail(`${lib}/package.json 缺少 @changesets/cli devDependency`);
+      consistent = false;
+    }
+    for (const rel of [".changeset/config.json", "scripts/release.mjs"]) {
+      if (!existsSync(abs(lib, rel))) {
+        fail(`${lib}/${rel} 不存在`);
+        consistent = false;
+      }
+    }
+    if (existsSync(abs(lib, "scripts/release.mjs")) && !read(lib, "scripts/release.mjs").includes(RELEASE_COMMON)) {
+      fail(`${lib}/scripts/release.mjs 未引用共享内核（${RELEASE_COMMON}）`);
+      consistent = false;
+    }
+    // 三库依赖 core/styles 必须保持 file: 协议（发布由 prepack 改写，本地开发不受影响）
+    if (libs.includes(lib)) {
+      for (const dep of ["@weui-skill/core", "@weui-skill/styles"]) {
+        const spec = pkg.dependencies?.[dep];
+        if (!spec || !spec.startsWith("file:")) {
+          fail(`${lib}/package.json 依赖 ${dep} 应为 file: 协议（当前：${spec}），发布改写依赖此约定`);
+          consistent = false;
+        }
+      }
+    }
+  }
+  if (consistent) ok();
+}
+
 // ---------- 汇总 ----------
 console.log(`三库一致性校验（工作目录：${workspace}）`);
 if (warnings.length) {
