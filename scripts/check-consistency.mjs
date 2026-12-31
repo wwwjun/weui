@@ -347,8 +347,20 @@ function componentExportsOf(lib) {
   if (consistent) ok();
 }
 
+// ---------- 报告级：P0 契约测试覆盖扫描（不计入通过/失败）----------
+// 覆盖率是三库各自的度量而非一致性断言；关键词扫描粗粒度（宁缺勿滥），
+// 未覆盖条目需人工复核后补测。人工校准词见 references/p0-contract.json 的 keywords 字段。
+{
+  const { scanContractCoverage } = await import("./check-test-contract.mjs");
+  const report = scanContractCoverage(libs, workspace);
+  console.log("\nP0 契约测试覆盖（报告级，不计入检查项）：");
+  for (const [lib, r] of Object.entries(report)) {
+    console.log(`  ${lib}: ${r.covered}/${r.total}（${Math.round((r.covered / r.total) * 100)}%），未覆盖 ${r.gaps.length} 条`);
+  }
+}
+
 // ---------- 汇总 ----------
-console.log(`三库一致性校验（工作目录：${workspace}）`);
+console.log(`\n三库一致性校验（工作目录：${workspace}）`);
 if (warnings.length) {
   console.log(`\n警告 ${warnings.length} 条：`);
   for (const w of warnings) console.log(`  ! ${w}`);

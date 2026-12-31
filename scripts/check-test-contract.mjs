@@ -12,7 +12,7 @@
  *   --lib=WeUI-vue                                             # 只扫一个库
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -26,9 +26,33 @@ function resolveWorkspace(here) {
 const LIBS = process.argv.find((a) => a.startsWith("--lib="))
   ? [process.argv.find((a) => a.startsWith("--lib=")).slice(6)]
   : ["WeUI-react", "WeUI-vue", "WeUI-svelte"];
+const LIBS_ALL = ["WeUI-react", "WeUI-vue", "WeUI-svelte"];
 const strict = process.argv.includes("--strict");
 
-/** 从一条 case 的文案里提取匹配关键词 */
+/** 核心扫描：对契约表逐条 case 关键词匹配三库测试文本，返回 { [lib]: {covered,total,gaps} }。
+ *  供 CLI 与 check-consistency（报告级输出，不计入通过/失败）共用。 */
+export function scanContractCoverage(libs = LIBS_ALL, workspaceRoot = workspace) {
+  const report = {};
+  for (const lib of libs) {
+    let covered = 0;
+    const gaps = [];
+    for (const comp of contract.components) {
+      const text = testTextOfRoot(workspaceRoot, lib, comp.component);
+      for (const c of comp.cases) {
+        const kws = mergeManualKeywords(c, keywordsOf(c));
+        const hit = kws.some((k) => text.includes(k));
+        if (hit) covered++;
+        else gaps.push({ id: c.id, checkpoint: c.checkpoint });
+      }
+    }
+    report[lib] = { covered, total: contract.components.reduce((n, c) => n + c.cases.length, 0), gaps };
+  }
+  return report;
+}
+
+/** 从一条 case 的文案里提取匹配关键词。
+ *  Step 2 起支持人工 `keywords` 字段（契约表人工校准措辞盲区，如契约写「键盘」、
+ *  测试写「左右键切换」）；人工词与自动词取并集，只增不减，防止校准把真实缺口洗白。 */
 function keywordsOf(c) {
   const text = `${c.checkpoint} ${c.expected}`;
   const kws = new Set();
@@ -50,6 +74,12 @@ function keywordsOf(c) {
   return [...kws].filter((k) => k.length >= 2 && !/^(基础|渲染|默认|行为)$/.test(k));
 }
 
+/** 人工校准词并入（契约 case 的 keywords 字段，人工审阅测试实际措辞后维护） */
+function mergeManualKeywords(c, kws) {
+  if (Array.isArray(c.keywords)) kws.push(...c.keywords.map((k) => k.toLowerCase()));
+  return kws;
+}
+
 /** 契约规范名 → 库内组件文件名/共享模块（三库目录命名一致，映射一份即可） */
 const NAME_ALIASES = {
   Checkbox: ["Check"],
@@ -60,17 +90,19 @@ const NAME_ALIASES = {
   AvatarGroup: ["Avatar"],
   Portal: ["floating"],
   Floating: ["floating"],
+  // DateRangePicker 与 DatePicker 同目录实现，测试也在 DatePicker/ 下
+  DateRangePicker: ["DatePicker"],
 };
 
 /** 组件名 → 库内测试文件全文：按「组件目录里存在 <Component>.<ext> 文件」解析目录
  *  （同族组件常共用一个目录，如 Checkbox 在 Check/ 下），聚合全部命中目录的测试文本；
  *  "floating" 特指顶层共享模块 _floating（浮层内核，无独立目录） */
 const testTextCache = new Map();
-function testTextOf(lib, component) {
-  const key = `${lib}:${component}`;
+function testTextOfRoot(workspaceRoot, lib, component) {
+  const key = `${workspaceRoot}:${lib}:${component}`;
   if (testTextCache.has(key)) return testTextCache.get(key);
   const names = NAME_ALIASES[component] ?? [component];
-  const compRoot = join(workspace, lib, "src/components");
+  const compRoot = join(workspaceRoot, lib, "src/components");
   const dirs = new Set();
   for (const name of names) {
     if (name === "floating") {
@@ -103,22 +135,12 @@ function testTextOf(lib, component) {
   return text;
 }
 
-const report = {};
-for (const lib of LIBS) {
-  let covered = 0;
-  const gaps = [];
-  for (const comp of contract.components) {
-    const text = testTextOf(lib, comp.component);
-    for (const c of comp.cases) {
-      const kws = keywordsOf(c);
-      const hit = kws.some((k) => text.includes(k));
-      if (hit) covered++;
-      else gaps.push({ id: c.id, checkpoint: c.checkpoint });
-    }
-  }
-  report[lib] = { covered, total: contract.components.reduce((n, c) => n + c.cases.length, 0), gaps };
-}
+const isCli =
+  process.argv[1] &&
+  import.meta.url === (await import("node:url")).pathToFileURL(resolve(process.argv[1])).href;
+const report = isCli || strict ? scanContractCoverage(LIBS) : null;
 
+if (report) {
 console.log("P0 契约覆盖扫描（关键词匹配 · 粗粒度）");
 for (const lib of LIBS) {
   const r = report[lib];
@@ -130,4 +152,5 @@ for (const lib of LIBS) {
 if (strict) {
   const gaps = LIBS.flatMap((l) => report[l].gaps.length);
   if (gaps.some((n) => n > 0)) process.exit(1);
+}
 }
