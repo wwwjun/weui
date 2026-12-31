@@ -271,6 +271,38 @@ function componentExportsOf(lib) {
   if (consistent) ok();
 }
 
+// ---------- g) 文档站文案条目一致（docs/content 的 id/title/subtitle/description）----------
+{
+  const entryRe =
+    /id:\s*"(\w+)",\s*\n\s*title:\s*"([^"]+)",\s*\n\s*subtitle:\s*"([^"]+)",[\s\S]*?description:\s*"([^"]+)"/g;
+  const docEntries = libs.map((lib) => {
+    const map = new Map();
+    for (const f of readdirSync(join(workspace, lib, "docs/content"))) {
+      if (!/\.(ts|tsx)$/.test(f)) continue;
+      const src = readFileSync(join(workspace, lib, "docs/content", f), "utf8");
+      for (const m of src.matchAll(entryRe)) {
+        map.set(m[1], `${m[2]}|${m[3]}|${m[4]}`);
+      }
+    }
+    return map;
+  });
+  const union = new Set(libs.flatMap((_, i) => [...docEntries[i].keys()]));
+  let consistent = true;
+  for (const id of [...union].sort()) {
+    const texts = libs.map((_, i) => docEntries[i].get(id));
+    if (texts.some((t) => t === undefined)) {
+      fail(`docs 文案：条目 ${id} 并非三库都有`);
+      consistent = false;
+      continue;
+    }
+    if (new Set(texts).size > 1) {
+      fail(`docs 文案：条目 ${id} 的 title/subtitle/description 三库不一致`);
+      consistent = false;
+    }
+  }
+  if (consistent && union.size > 0) ok();
+}
+
 // ---------- 汇总 ----------
 console.log(`三库一致性校验（工作目录：${workspace}）`);
 if (warnings.length) {
