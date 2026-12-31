@@ -17,7 +17,8 @@
     "README.md"
   ],
   "scripts": {
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "check:libs": "node scripts/check-consistency.mjs"
   },
   "engines": {
     "node": ">=18"
