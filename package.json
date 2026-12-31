@@ -22,9 +22,14 @@
     "prepare": "npm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepack": "node scripts/release.mjs pack-rewrite",
+    "postpack": "node scripts/release.mjs pack-restore",
+    "version": "changeset version",
+    "release": "npm run build && changeset publish"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.2.0",
     "jsdom": "^31.3.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
