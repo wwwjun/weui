@@ -1,0 +1,271 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { Col, Layout, Row, Space } from "./Grid";
+
+describe("Space", () => {
+  it("默认水平、sm 间距；size 阶梯映射到对应类", () => {
+    render(
+      <div>
+        <Space>
+          <span>甲</span>
+          <span>乙</span>
+        </Space>
+        <Space size="xs">
+          <span>丙</span>
+        </Space>
+        <Space size="lg">
+          <span>丁</span>
+        </Space>
+      </div>,
+    );
+    const found = screen.getAllByText(/甲|乙|丙|丁/).map((el) => el.closest(".ax-space")!);
+    const [d, xs, lg] = [found[0], found[2], found[3]];
+    expect(d).toHaveClass("ax-space", "ax-space--sm");
+    expect(xs).toHaveClass("ax-space--xs");
+    expect(lg).toHaveClass("ax-space--lg");
+  });
+
+  it("direction vertical 时加纵向类", () => {
+    render(
+      <Space direction="vertical">
+        <span>上</span>
+        <span>下</span>
+      </Space>,
+    );
+    expect(screen.getByText("上").closest(".ax-space")).toHaveClass("ax-space--vertical");
+  });
+
+  it("wrap 时加换行类", () => {
+    render(
+      <Space wrap>
+        <span>换行容器</span>
+      </Space>,
+    );
+    expect(screen.getByText("换行容器").closest(".ax-space")).toHaveClass("ax-space--wrap");
+  });
+
+  it("split 时相邻子项之间插入分隔内容", () => {
+    render(
+      <Space split={<span>·</span>}>
+        <span>甲</span>
+        <span>乙</span>
+        <span>丙</span>
+      </Space>,
+    );
+    const splits = document.querySelectorAll(".ax-space__split");
+    expect(splits.length).toBe(2);
+    // 分隔内容对辅助技术隐藏，间距不靠空 div
+    expect(splits[0]).toHaveAttribute("aria-hidden", "true");
+    expect(splits[0].previousElementSibling).toHaveTextContent("甲");
+    expect(splits[1].previousElementSibling).toHaveTextContent("乙");
+    // 分隔符只出现在相邻子项之间：首项之前、末项之后没有
+    expect(document.querySelectorAll(".ax-space__item")[0].firstElementChild).toHaveTextContent("甲");
+    expect(screen.getByText("丙").parentElement!.querySelector(".ax-space__split")).toBeNull();
+  });
+
+  it("align 非 center 时映射对齐类", () => {
+    render(
+      <div>
+        <Space align="baseline">
+          <span>基线</span>
+        </Space>
+        <Space align="start">
+          <span>顶对齐</span>
+        </Space>
+        <Space align="end">
+          <span>底对齐</span>
+        </Space>
+        <Space>
+          <span>默认</span>
+        </Space>
+      </div>,
+    );
+    expect(screen.getByText("基线").closest(".ax-space")).toHaveClass("ax-space--align-baseline");
+    expect(screen.getByText("顶对齐").closest(".ax-space")).toHaveClass("ax-space--align-start");
+    expect(screen.getByText("底对齐").closest(".ax-space")).toHaveClass("ax-space--align-end");
+    // 默认 center 不加对齐类
+    expect(screen.getByText("默认").closest(".ax-space")!.className).not.toContain("ax-space--align");
+  });
+
+  it("size 支持数值与 [水平, 垂直] 元组，走 inline gap", () => {
+    render(
+      <div>
+        <Space size={24}>
+          <span>数值</span>
+        </Space>
+        <Space size={[16, 8]}>
+          <span>元组</span>
+        </Space>
+        <Space size="md">
+          <span>阶梯</span>
+        </Space>
+      </div>,
+    );
+    const spaces = document.querySelectorAll(".ax-space");
+    expect(spaces[0]).not.toHaveClass("ax-space--md");
+    expect((spaces[0] as HTMLElement).style.gap).toBe("24px");
+    expect((spaces[1] as HTMLElement).style.gap).toBe("8px 16px");
+    // 阶梯仍走类，不写 inline
+    expect(spaces[2]).toHaveClass("ax-space--md");
+    expect((spaces[2] as HTMLElement).style.gap).toBe("");
+  });
+});
+
+describe("Row / Col", () => {
+  it("Col 默认 span 12，span 映射到对应类", () => {
+    render(
+      <Row>
+        <Col>整行</Col>
+        <Col span={4}>四列</Col>
+      </Row>,
+    );
+    expect(screen.getByText("整行")).toHaveClass("ax-col", "ax-col--12");
+    expect(screen.getByText("四列")).toHaveClass("ax-col--4");
+  });
+
+  it("Row 默认 gutter md 不加修饰类，其他阶梯映射到对应类", () => {
+    render(
+      <div>
+        <Row gutter="xs" data-a="1">
+          <Col>a</Col>
+        </Row>
+        <Row gutter="lg" data-a="2">
+          <Col>b</Col>
+        </Row>
+      </div>,
+    );
+    const rows = document.querySelectorAll(".ax-row");
+    expect(rows[0]).toHaveClass("ax-row--gutter-xs");
+    expect(rows[1]).toHaveClass("ax-row--gutter-lg");
+    render(
+      <Row>
+        <Col>默认</Col>
+      </Row>,
+    );
+    const defaultRow = screen.getByText("默认").closest(".ax-row")!;
+    expect(defaultRow.className).not.toContain("ax-row--gutter");
+  });
+
+  it("gutter 支持数值与 [水平, 垂直] 元组，走自定义属性", () => {
+    render(
+      <div>
+        <Row gutter={24}>
+          <Col>数值</Col>
+        </Row>
+        <Row gutter={[16, 8]}>
+          <Col>元组</Col>
+        </Row>
+        <Row gutter="md">
+          <Col>阶梯</Col>
+        </Row>
+      </div>,
+    );
+    const rows = document.querySelectorAll(".ax-row");
+    expect(rows[0]).not.toHaveClass("ax-row--gutter");
+    expect((rows[0] as HTMLElement).style.getPropertyValue("--row-gutter")).toBe("24px");
+    expect((rows[0] as HTMLElement).style.getPropertyValue("--row-gutter-y")).toBe("24px");
+    expect((rows[1] as HTMLElement).style.getPropertyValue("--row-gutter")).toBe("16px");
+    expect((rows[1] as HTMLElement).style.getPropertyValue("--row-gutter-y")).toBe("8px");
+    expect(rows[2].className).not.toContain("ax-row--gutter");
+    expect((rows[2] as HTMLElement).style.getPropertyValue("--row-gutter")).toBe("");
+  });
+
+  it("Col offset 映射到偏移类，offset 0 不加类", () => {
+    render(
+      <Row>
+        <Col span={4} offset={4}>偏移</Col>
+        <Col span={4}>无偏移</Col>
+      </Row>,
+    );
+    expect(screen.getByText("偏移")).toHaveClass("ax-col--4", "ax-col--offset-4");
+    expect(screen.getByText("无偏移").className).not.toContain("ax-col--offset");
+  });
+
+  it("Col xs/sm/md/lg 响应式跨列映射到断点类", () => {
+    render(
+      <Row>
+        <Col xs={12} sm={6} md={4} lg={3}>响应</Col>
+        <Col span={6}>普通</Col>
+      </Row>,
+    );
+    const col = screen.getByText("响应");
+    expect(col).toHaveClass("ax-col--xs-12", "ax-col--sm-6", "ax-col--md-4", "ax-col--lg-3");
+    expect(screen.getByText("普通").className).not.toContain("ax-col--xs");
+  });
+});
+
+describe("Layout", () => {
+  it("渲染 section 骨架，Header / Sider / Content / Footer 使用语义标签", () => {
+    render(
+      <Layout>
+        <Layout.Header>页头</Layout.Header>
+        <Layout.Sider>侧栏</Layout.Sider>
+        <Layout.Content>内容</Layout.Content>
+        <Layout.Footer>页脚</Layout.Footer>
+      </Layout>,
+    );
+    const root = screen.getByText("内容").closest(".ax-layout")!;
+    expect(root.tagName.toLowerCase()).toBe("section");
+    expect(root).toHaveClass("ax-layout");
+    expect(screen.getByText("页头").tagName.toLowerCase()).toBe("header");
+    expect(screen.getByText("页头")).toHaveClass("ax-layout__header");
+    expect(screen.getByText("侧栏").tagName.toLowerCase()).toBe("aside");
+    expect(screen.getByText("侧栏")).toHaveClass("ax-layout__sider");
+    expect(screen.getByText("内容").tagName.toLowerCase()).toBe("main");
+    expect(screen.getByText("内容")).toHaveClass("ax-layout__content");
+    expect(screen.getByText("页脚").tagName.toLowerCase()).toBe("footer");
+    expect(screen.getByText("页脚")).toHaveClass("ax-layout__footer");
+  });
+
+  it("骨架方向：子级含 Sider 时自动切换为横向骨架（Content 在右）", () => {
+    render(
+      <Layout>
+        <Layout.Sider>侧栏</Layout.Sider>
+        <Layout.Content>内容</Layout.Content>
+      </Layout>,
+    );
+    expect(screen.getByText("内容").closest(".ax-layout")).toHaveClass("ax-layout--has-sider");
+    // 横向骨架：Sider 在 Content 之前（视觉上 Content 在右）
+    const root = screen.getByText("内容").closest(".ax-layout")!;
+    const children = [...root.children];
+    expect(children.findIndex((n) => n.tagName.toLowerCase() === "aside")).toBeLessThan(
+      children.findIndex((n) => n.tagName.toLowerCase() === "main"),
+    );
+  });
+
+  it("骨架方向：无 Sider 时纵向堆叠（不加横向骨架类）；hasSider 显式覆盖", () => {
+    render(
+      <Layout>
+        <Layout.Content>纯内容</Layout.Content>
+      </Layout>,
+    );
+    expect(screen.getByText("纯内容").closest(".ax-layout")).not.toHaveClass("ax-layout--has-sider");
+
+    render(
+      <Layout hasSider={false}>
+        <Layout.Sider>侧栏</Layout.Sider>
+        <Layout.Content>覆盖</Layout.Content>
+      </Layout>,
+    );
+    expect(screen.getByText("覆盖").closest(".ax-layout")).not.toHaveClass("ax-layout--has-sider");
+  });
+
+  it("Sider width 定宽：flex-basis 与 width 下发", () => {
+    render(
+      <Layout>
+        <Layout.Sider width={220}>定宽侧栏</Layout.Sider>
+        <Layout.Content>内容</Layout.Content>
+      </Layout>,
+    );
+    const sider = screen.getByText("定宽侧栏") as HTMLElement;
+    expect(sider.style.flex).toBe("0 0 220px");
+    expect(sider.style.width).toBe("220px");
+    // 无 width 时不写 inline
+    render(
+      <Layout>
+        <Layout.Sider>自适应</Layout.Sider>
+      </Layout>,
+    );
+    expect((screen.getByText("自适应") as HTMLElement).style.flex).toBe("");
+  });
+});
