@@ -91,7 +91,7 @@ export function DocShell({ route, children }: { route: string; children: ReactNo
           <a href="#/components" className={route.startsWith("components") ? "is-active" : ""}>组件</a>
         </nav>
         <div className="doc-header-right">
-          <a className="doc-github" href="https://github.com/wwwjun/WeUI-skill" target="_blank" rel="noreferrer">
+          <a className="doc-github" href="https://github.com/wwwjun/weui" target="_blank" rel="noreferrer">
             GitHub
           </a>
           <ThemeToggle />

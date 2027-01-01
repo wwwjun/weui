@@ -10,7 +10,7 @@ export default defineConfig({
   root,
   publicDir: false,
 
-  // GitHub Pages 等子路径部署：构建时用 DOCS_BASE=/WeUI-react/ 指定
+  // GitHub Pages 等子路径部署：构建时用 DOCS_BASE=/weui/react/ 指定
   base: process.env.DOCS_BASE || "/",
 
   plugins: [react()],

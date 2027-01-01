@@ -13,7 +13,7 @@
  * 样式依赖关系从 Svelte 组件源码的 import 推导：组件 A 渲染 B → 按需引 A 的样式时自动带上 B 的样式。
  * 依赖顺序为「先依赖后自身」，与全量风格一致，自身样式可覆盖依赖。
  *
- * index.ts 解析与相对 import 扫描原语单一来源在 WeUI-skill/scripts/shared/entry-common.mjs；
+ * index.ts 解析与相对 import 扫描原语单一来源在 scripts/shared/entry-common.mjs；
  * 本文件只保留 Svelte 的输出形态（entries/*.css + exports 通配 + vite 插件）。
  *
  * 用法：node scripts/build-entries.mjs
@@ -22,7 +22,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { parseIndexExports, scanRelativeSpecifiers } from "../../WeUI-skill/scripts/shared/entry-common.mjs";
+import { parseIndexExports, scanRelativeSpecifiers } from "../../../scripts/shared/entry-common.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const PKG_ROOT = join(here, "..");

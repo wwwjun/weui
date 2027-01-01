@@ -1,13 +1,14 @@
 {
   "name": "@weui-skill/svelte",
   "version": "0.1.0",
-  "description": "宋代美学风格的 Svelte 组件库：对齐 @weui-skill/react 的 68 个导出组件，覆盖规范 58 类契约，样式只引用语义 token，换风格只换主题文件；在线文档：https://wwwjun.github.io/WeUI-svelte/",
-  "homepage": "https://wwwjun.github.io/WeUI-svelte/",
+  "description": "宋代美学风格的 Svelte 组件库：对齐 @weui-skill/react 的 68 个导出组件，覆盖规范 58 类契约，样式只引用语义 token，换风格只换主题文件；在线文档：https://wwwjun.github.io/weui/svelte/",
+  "homepage": "https://wwwjun.github.io/weui/svelte/",
   "type": "module",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git@github.com:wwwjun/WeUI-svelte.git"
+    "url": "git+https://github.com/wwwjun/weui.git",
+    "directory": "packages/svelte"
   },
   "main": "./dist/src/index.js",
   "module": "./dist/src/index.js",
@@ -464,24 +465,19 @@
     "docs": "vite --config docs/vite.config.ts",
     "docs:build": "vite build --config docs/vite.config.ts",
     "check:ssr": "node scripts/check-ssr.mjs",
-    "check": "npm run verify && npm run typecheck && npm run test && npm run build && npm run check:ssr",
-    "prepack": "node scripts/release.mjs pack-rewrite",
-    "postpack": "node scripts/release.mjs pack-restore",
-    "version": "changeset version",
-    "release": "npm run build && changeset publish"
+    "check": "npm run verify && npm run typecheck && npm run test && npm run build && npm run check:ssr"
   },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26"
   },
   "dependencies": {
-    "@weui-skill/core": "file:../WeUI-core",
-    "@weui-skill/styles": "file:../WeUI-styles"
+    "@weui-skill/core": "^0.1.0",
+    "@weui-skill/styles": "^0.1.0"
   },
   "peerDependencies": {
     "svelte": "^5.20.0"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.2.0",
     "@sveltejs/package": "^4.0.1",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@testing-library/jest-dom": "^6.9.1",

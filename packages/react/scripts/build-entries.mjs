@@ -6,7 +6,7 @@
  *   dist/<Name>/style.css   —— 该组件样式闭包（base.css + 共享样式 + 依赖组件样式），按 style.css 登记顺序排列
  *
  * 公共原语（index.ts 解析 / 相对 import 扫描 / 模块解析 / style.css 顺序表）
- * 单一来源在 WeUI-skill/scripts/shared/entry-common.mjs；本文件只保留 React 的输出形态：
+ * 单一来源在 scripts/shared/entry-common.mjs；本文件只保留 React 的输出形态：
  * 构建期 dist 产物 + lightningcss minify + 单文件 CSS 聚合。
  * 依赖来源是 src/index.ts 的组件导出；CSS 闭包通过扫描源码的相对 import 递归得到。
  */
@@ -19,7 +19,7 @@ import {
   resolveModule,
   scanRelativeSpecifiers,
   styleOrderFromStyleCss,
-} from "../../WeUI-skill/scripts/shared/entry-common.mjs";
+} from "../../../scripts/shared/entry-common.mjs";
 
 const pkgDir = pkgRootOf(import.meta.url);
 const srcDir = join(pkgDir, "src");

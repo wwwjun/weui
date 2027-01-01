@@ -1,0 +1,29 @@
+# 依赖
+node_modules/
+
+# 构建与生成产物
+dist/
+*.tsbuildinfo
+.DS_Store
+*.log
+
+# 文档站与聚合站点
+docs/dist/
+site/dist/
+
+# 包内生成物
+packages/styles/themes/
+packages/styles/site/
+packages/*/src/styles/themes/
+packages/svelte/src/styles/entries/
+packages/svelte/.ssr-check/
+packages/vue/src/components/*/index.ts
+packages/vue/src/components/*/style.ts
+packages/vue/src/resolver-map.ts
+
+# WorkBuddy 工作区数据
+.workbuddy/
+.wbapp_*.genie
+
+# 旧发布流程备份
+.release-file-deps.json

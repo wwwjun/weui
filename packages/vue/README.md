@@ -1,25 +1,24 @@
 # @weui-skill/vue · 宋代美学 Vue3 组件库
 
-> `@weui-skill/react`（../WeUI-react）的 Vue3 版本：**66 个组件，覆盖 WeUI-skill 规范 58 类组件契约的全部 58 类**。
-> 与 React 版**共用同一套 CSS 与 `ax-` BEM 类名**：组件样式文件从 React 仓库原样复制，视觉完全一致；样式只引用语义 token，换风格只换主题文件；深浅模式只换 token 值，不改布局、间距、字号与结构。
+> `@weui-skill/react`（同仓 `packages/react`）的 Vue3 版本：**66 个组件，覆盖 WeUI-skill 规范 58 类组件契约的全部 58 类**。
+> 与 React 版**共用同一套 CSS 与 `ax-` BEM 类名**：样式与主题由 `packages/styles` 单一来源同步，视觉完全一致；样式只引用语义 token，换风格只换主题文件；深浅模式只换 token 值，不改布局、间距、字号与结构。
 
-本仓库的设计规范来自 [WeUI-skill](https://github.com/wwwjun/WeUI-skill)（平台中立的 UI 设计规范包）：组件实现、测试与构建在此仓库，设计规范（`styles/<风格>/style.md` + `references/components.md`）仍在规范包内，取值唯一来源是 React 仓库同源的规范表。
+本包位于 weui monorepo 的 `packages/vue`：组件实现、测试与构建在此包；设计规范（`packages/skill/styles/<风格>/style.md` + `packages/skill/references/components.md`）与样式单一来源（`packages/styles`）都在同仓。
 
 ## 在线文档
 
 组件库配套文档站（antd 风格：介绍 / 快速上手 / 主题定制 / 组件总览 / 每个组件的实时示例与 API 表），与 React 版同构移植：
 
-- **在线地址（GitHub Pages）**：https://wwwjun.github.io/WeUI-vue/ （推送 main 后由 `.github/workflows/docs.yml` 将 `site/` 发布到 `gh-pages` 分支，GitHub Pages 由该分支提供）
-- **WeUI 生态总览**：https://wwwjun.github.io/WeUI-skill/ （与 React / Svelte / Core / Styles / Skill 一页切换）
+- **在线地址（GitHub Pages）**：https://wwwjun.github.io/weui/vue/ （推送 main 后由仓库根 `.github/workflows/pages.yml` 统一构建部署，也可手动触发）
+- **WeUI 生态总览**：https://wwwjun.github.io/weui/ （与 React / Svelte / Core / Styles / Skill 一页切换）
 
 ```bash
-npm run docs        # 本地开发（http://localhost:5173）
-npm run docs:build  # 构建到 docs/dist/（静态部署）
-DOCS_BASE=/WeUI-vue/ npm run docs:build  # 构建子路径版静态站（GitHub Pages 用）
-# 把 docs/dist 同步到 site/ 后提交，推送 main 即自动部署
+npm run docs -w @weui-skill/vue        # 本地开发（http://localhost:5173）
+npm run docs:build -w @weui-skill/vue  # 构建到 packages/vue/docs/dist/
+npm run site                           # 仓库根：聚合全部子站到 site/dist/（含本包文档，base=/weui/vue/）
 ```
 
-源码在 `docs/`：`pages/` 是指南页，`content/` 是按类别组织的组件文档（`basic` / `layout` / `display` / `navigation` / `overlay` / `form` / `complex` / `misc` 共 8 类 66 组件），演示直接引用 `src/` 组件源码实时渲染。API 表按 Vue 版接口编写（v-model / 插槽 / 事件差异均有标注）。部署时支持子路径：`DOCS_BASE=/xxx/ npm run docs:build`。
+源码在 `docs/`：`pages/` 是指南页，`content/` 是按类别组织的组件文档（`basic` / `layout` / `display` / `navigation` / `overlay` / `form` / `complex` / `misc` 共 8 类 66 组件），演示直接引用 `src/` 组件源码实时渲染。API 表按 Vue 版接口编写（v-model / 插槽 / 事件差异均有标注）。子路径部署由根 `scripts/build-site.mjs` 通过 `DOCS_BASE` 注入。
 
 ## 安装与用法
 
@@ -109,18 +108,20 @@ React 版 API 用 `value / defaultValue / onChange`，Vue 版按 Vue 惯例改�
 
 ## 开发
 
+在 monorepo 根目录执行（或进入 `packages/vue` 后去掉 `-w @weui-skill/vue`）：
+
 ```bash
-npm install              # 安装开发依赖
-npm run themes           # 生成主题文件
-npm run entries          # 生成按需引入入口（predev / prebuild 自动执行）
-npm run verify           # 组件样式校验
-npm run dev              # 开发预览（dev/ playground）
-npm run docs             # 文档站本地开发
-npm run docs:build       # 文档站构建到 docs/dist/
-npm run typecheck        # 类型检查（vue-tsc）
-npm run test             # 单元测试（61 个文件 374 用例）
-npm run build            # 构建、生成类型声明并自检入口
-npm run check:on-demand  # 按需引入链路回归（整包摇树 / 深路径 / resolver）
+npm install                              # 根目录安装全部 workspace 依赖
+npm run themes -w @weui-skill/vue        # 生成主题文件
+npm run entries -w @weui-skill/vue       # 生成按需引入入口（predev / prebuild 自动执行）
+npm run verify -w @weui-skill/vue        # 组件样式校验
+npm run dev -w @weui-skill/vue           # 开发预览（dev/ playground）
+npm run docs -w @weui-skill/vue          # 文档站本地开发
+npm run docs:build -w @weui-skill/vue    # 文档站构建到 docs/dist/
+npm run typecheck -w @weui-skill/vue     # 类型检查（vue-tsc，当前有既有类型错误待修）
+npm run test -w @weui-skill/vue          # 单元测试
+npm run build -w @weui-skill/vue         # 构建、生成类型声明并自检入口
+npm run check:on-demand -w @weui-skill/vue  # 按需引入链路回归
 ```
 
 ## 尚未实现

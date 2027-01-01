@@ -43,7 +43,7 @@ const filtered = computed(() => {
       <a href="#/components" :class="route.startsWith('components') ? 'is-active' : ''">组件</a>
     </nav>
     <div class="doc-header-right">
-      <a class="doc-github" href="https://github.com/wwwjun/WeUI-vue" target="_blank" rel="noreferrer">GitHub</a>
+      <a class="doc-github" href="https://github.com/wwwjun/weui" target="_blank" rel="noreferrer">GitHub</a>
       <Switch :model-value="dark" @update:model-value="onTheme">深色</Switch>
     </div>
   </header>

@@ -1,0 +1,38 @@
+{
+  "name": "weui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "WeUI-skill 生态 monorepo：规范样式与核心层单一来源，React / Vue / Svelte 组件库与设计规范技能包；在线站点：https://wwwjun.github.io/weui/",
+  "homepage": "https://wwwjun.github.io/weui/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wwwjun/weui.git"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26"
+  },
+  "scripts": {
+    "build:core": "npm run build -w @weui-skill/core",
+    "themes": "npm run build -w @weui-skill/styles && npm run themes -w @weui-skill/react && npm run themes -w @weui-skill/vue && npm run themes -w @weui-skill/svelte",
+    "sync": "npm run sync -w @weui-skill/styles",
+    "sync:check": "npm run sync:check -w @weui-skill/styles",
+    "verify": "npm run themes && npm run entries -w @weui-skill/svelte && node scripts/check-consistency.mjs && npm run verify -w weui-skill && npm run verify -w @weui-skill/react && npm run verify -w @weui-skill/vue && npm run verify -w @weui-skill/svelte",
+    "verify:contract": "node scripts/check-test-contract.mjs",
+    "typecheck": "npm run build:core && npm run typecheck -w @weui-skill/core && npm run typecheck -w @weui-skill/react && npm run typecheck -w @weui-skill/svelte",
+    "typecheck:vue": "npm run typecheck -w @weui-skill/vue",
+    "test": "npm run build:core && npm run test -w @weui-skill/core && npm run test -w @weui-skill/react && npm run test -w @weui-skill/vue && npm run test -w @weui-skill/svelte",
+    "build": "npm run build:core && npm run build -w @weui-skill/react && npm run build -w @weui-skill/vue && npm run build -w @weui-skill/svelte",
+    "site": "node scripts/build-site.mjs",
+    "check": "npm run verify && npm run typecheck && npm run test && npm run build",
+    "changeset": "changeset",
+    "version": "changeset version",
+    "release": "npm run build && changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.2.0"
+  }
+}

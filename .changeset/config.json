@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@3.1.0/schema.json",
+  "changelog": "@changesets/cli",
+  "commit": false,
+  "fixed": [
+    [
+      "@weui-skill/core",
+      "@weui-skill/styles",
+      "@weui-skill/react",
+      "@weui-skill/vue",
+      "@weui-skill/svelte"
+    ]
+  ],
+  "linked": [],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": []
+}

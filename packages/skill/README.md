@@ -3,8 +3,8 @@
 > **58 类组件契约 × 2 套自包含风格包 × 机器可读验收清单**。
 > 为「让 AI 生成规范、可落地、无障碍达标的界面」而设计，不绑定任何技术框架。
 
-**在线总览（GitHub Pages，生态总入口，页内可切换全部项目站点）**：<https://wwwjun.github.io/WeUI-skill/>
-（同站另含极简 `/minimal/` · 宋代美学 `/song-aesthetic/` 两套风格包预览）
+**在线总览（GitHub Pages，生态总入口，页内可切换全部项目站点）**：<https://wwwjun.github.io/weui/>
+（同站另含极简 `/weui/minimal/` · 宋代美学 `/weui/song-aesthetic/` 两套风格包预览）
 
 ## 这是什么
 
@@ -14,27 +14,27 @@
 - **单文件自包含**：每个风格包只有一个入口文件 `styles/<风格>/style.md`，token（浅/深）、规则、尺寸阶梯、58 类组件取值全在内——AI 读完这一个文件即可生成页面，省 token、不易漏读。
 - **换风格只换数值**：两套风格共用同一组语义 token 名称与组件契约，切换风格不新增 token、不放宽结构与无障碍底线。
 - **机器可验收**：`scripts/verify.mjs` 自动校验 token 一致性、WCAG 对比度、组件齐全度；`references/a11y-checklist.json` 提供逐项断言清单。
-- **已有参考实现**：[WeUI-react](https://github.com/wwwjun/WeUI-react)（独立仓库）是按本规范落地的 React 组件库（目前为宋代美学，68 个导出组件），既可直接用于 React 项目，也可作为其他框架实现时的对照。
+- **已有参考实现**：weui monorepo 的 [packages/react](https://github.com/wwwjun/weui/tree/main/packages/react)（另有 Vue / Svelte 同构实现）是按本规范落地的组件库（宋代美学，68 个导出组件），既可直接用于项目，也可作为其他框架实现时的对照。
 
 ## 生态与在线站点
 
-WeUI 生态下每个项目都有独立在线站点与 URL；总览页顶部可一键切换（站内 iframe 打开，不离开页面）：
+本包位于 weui monorepo 的 `packages/skill`；六个包各有独立文档子站与 URL（同一站点子路径），总览页顶部可一键切换（站内 iframe 打开，不离开页面）：
 
-| 项目 | 包名 | 在线站点 | 说明 |
+| 包（路径） | 包名 | 在线站点 | 说明 |
 |---|---|---|---|
-| **WeUI-skill** | `weui-skill` | <https://wwwjun.github.io/WeUI-skill/> | 本规范包 · 生态总入口 |
-| **WeUI-react** | `@weui-skill/react` | <https://wwwjun.github.io/WeUI-react/> | 宋代美学 React 组件库文档 |
-| **WeUI-vue** | `@weui-skill/vue` | <https://wwwjun.github.io/WeUI-vue/> | Vue3 组件库文档 |
-| **WeUI-svelte** | `@weui-skill/svelte` | <https://wwwjun.github.io/WeUI-svelte/> | Svelte 5 组件库文档 |
-| **WeUI-core** | `@weui-skill/core` | <https://wwwjun.github.io/WeUI-skill/core/> | 框架无关核心层（13 模块 + 单测） |
-| **WeUI-styles** | `@weui-skill/styles` | <https://wwwjun.github.io/WeUI-skill/styles/> | 规范样式单一来源（Token 表 + 实时预览） |
+| **WeUI-skill**（`packages/skill`） | `weui-skill` | <https://wwwjun.github.io/weui/> | 本规范包 · 生态总入口 |
+| **WeUI-react**（`packages/react`） | `@weui-skill/react` | <https://wwwjun.github.io/weui/react/> | 宋代美学 React 组件库文档 |
+| **WeUI-vue**（`packages/vue`） | `@weui-skill/vue` | <https://wwwjun.github.io/weui/vue/> | Vue3 组件库文档 |
+| **WeUI-svelte**（`packages/svelte`） | `@weui-skill/svelte` | <https://wwwjun.github.io/weui/svelte/> | Svelte 5 组件库文档 |
+| **WeUI-core**（`packages/core`） | `@weui-skill/core` | <https://wwwjun.github.io/weui/core/> | 框架无关核心层（13 模块 + 单测） |
+| **WeUI-styles**（`packages/styles`） | `@weui-skill/styles` | <https://wwwjun.github.io/weui/styles/> | 规范样式单一来源（Token 表 + 实时预览） |
 
-> 总览站点源码即 `pages/index.html`（`pages/sites/core`、`pages/sites/styles` 为同站托管的 core / styles 站点），由 `npm run site` 组装到 `pages/dist/`，推送 main 后经 GitHub Actions 部署到 GitHub Pages；各项目 README 与 `package.json`（`description` / `homepage`）均记录同一地址。
+> 总览站点源码在仓库根 `site/hub/index.html`；根 `npm run site` 把三库文档站、core / styles 站点与两套风格预览聚合到 `site/dist/`，推送 main 后经 `.github/workflows/pages.yml` 部署到 GitHub Pages。各包 README 与 `package.json`（`description` / `homepage`）均记录同一站点下的地址。
 
 ## 目录结构
 
 ```
-WeUI-skill/
+packages/skill/                     # weui monorepo 内的规范包（同仓另有 packages/{core,styles,react,vue,svelte}）
 ├── SKILL.md                        # Skill 入口（Claude Code / Trae 原生识别）
 ├── AGENTS.md                       # Codex / Cursor / WorkBuddy 等的兼容入口
 ├── package.json + bin/weui-skill.mjs # npm 包与 CLI（npx weui-skill）
@@ -89,7 +89,7 @@ AI 会按 `SKILL.md` 中的「任务 → 必读路由」自动只读需要的文
 
 ### 方式二：手动安装 Skill
 
-本仓库遵循 Agent Skill 约定（根目录含 `SKILL.md`），也可以直接克隆放进对应目录：
+本包遵循 Agent Skill 约定（`packages/skill/` 含 `SKILL.md`），也可以直接把该目录放进对应目录：
 
 - **Claude Code**：`~/.claude/skills/weui-skill/`（全局）或项目 `.claude/skills/`。
 - **Trae**：技能目录，或项目 `.trae/skills/`。
@@ -104,7 +104,7 @@ AI 会按 `SKILL.md` 中的「任务 → 必读路由」自动只读需要的文
 
 ### 人类浏览：预览站
 
-线上已部署：**<https://wwwjun.github.io/WeUI-skill/>**（推送 main 自动更新）。本地起服预览：
+线上已部署：**<https://wwwjun.github.io/weui/>**（推送 main 后由仓库根 `.github/workflows/pages.yml` 自动更新；两套风格预览同站 `/weui/minimal/`、`/weui/song-aesthetic/`）。本地起服预览（在 `packages/skill` 下）：
 
 每个风格包带一个零依赖的静态预览站（深浅切换、组件示例、页面模板）：
 
@@ -125,13 +125,13 @@ cd styles/minimal/preview && python3 -m http.server 8000
 | 适用 | 工具类产品、编辑器、后台、作品集 | 品牌站、文化内容、阅读与营销长页 |
 | 不适用 | 氛围型营销页、儿童产品 | 高密度后台、强警示操作台 |
 
-## React 组件库（独立仓库）
+## 组件库（同仓 packages/react · vue · svelte）
 
-React 组件库 `@weui-skill/react` 已迁至独立仓库 **[WeUI-react](https://github.com/wwwjun/WeUI-react)**：
+`@weui-skill/react`（以及同构的 `@weui-skill/vue` / `@weui-skill/svelte`）位于同一 monorepo：
 
-- 68 个导出组件，覆盖本规范 58 类组件契约的全部 58 类；目前实现宋代美学风格，尚未发布到 npm。
-- 主题 token 源固化为该仓库 `tokens/<风格>/theme.css`（固化自本仓库 `styles/<风格>/preview/theme.css`）；本仓库 token 升级后需同步该文件并重新生成主题。
-- 用法、约定与开发命令见该仓库 README.md。
+- `@weui-skill/react`：68 个导出组件，覆盖本规范 58 类组件契约的全部 58 类；目前实现宋代美学风格，尚未发布到 npm。
+- 样式单一来源在 `packages/styles`：其中的 `tokens/<风格>/theme.css` 固化自本包 `styles/<风格>/preview/theme.css`；本包 token 升级后需同步到 `packages/styles` 并重新生成主题、同步三库。
+- 用法、约定与开发命令见 `packages/react`（及 `vue` / `svelte`）的 README.md。
 
 ## 生成页面时的硬性约定
 
@@ -145,7 +145,7 @@ React 组件库 `@weui-skill/react` 已迁至独立仓库 **[WeUI-react](https:/
 ## 校验
 
 ```bash
-node scripts/verify.mjs        # 仓库内；或等价的 npx weui-skill verify
+node scripts/verify.mjs        # 在 packages/skill 下；等价 npx weui-skill verify 或根 npm run verify -w weui-skill
 # 校验各风格包：token 表 ↔ CSS 变量一致、WCAG 对比度（浅/深 8 组合×2 包）、
 # 58 组件行齐全、组件页锚点齐全、阴影规则合规
 # 输出：0 errors, 0 warnings 即通过
@@ -153,7 +153,7 @@ node scripts/verify.mjs        # 仓库内；或等价的 npx weui-skill verify
 
 自定义风格或改 token 后请跑一次；组件实现完成后用 `references/a11y-checklist.json` 逐项断言。
 
-组件样式的逐条检查（字面色值 / 阴影 / 字面尺寸、语义层级 z-index、变量定义齐全、样式入口完整）已随组件库迁至 WeUI-react 仓库（`scripts/verify-css.mjs`）。
+组件样式的逐条检查（字面色值 / 阴影 / 字面尺寸、语义层级 z-index、变量定义齐全、样式入口完整）由同仓三库的 `scripts/verify-css.mjs` 负责（仓库根 `npm run verify` 会一并执行）。
 
 ## 扩展
 
@@ -164,12 +164,12 @@ node scripts/verify.mjs        # 仓库内；或等价的 npx weui-skill verify
 
 - [x] 平台中立的规范层（token / 契约 / 模式 / 验收）
 - [x] 两套自包含风格包 + 预览站
-- [x] **React 组件库**：按本规范落地（`@weui-skill/react`，宋代美学，68 个导出组件 / 58 类契约全覆盖），已迁至独立仓库 [WeUI-react](https://github.com/wwwjun/WeUI-react) 继续维护（其待办：极简风格主题、发布到 npm）。
-- [ ] 可能的后续：Vue / SwiftUI / Jetpack Compose 映射实现。
+- [x] **React / Vue / Svelte 组件库**：按本规范落地（同仓 `packages/react` / `vue` / `svelte`，宋代美学覆盖 58 类契约；Svelte 已含极简主题）。
+- [ ] 后续：三库发布到 npm、React / Vue 补齐极简风格主题；SwiftUI / Jetpack Compose 映射实现。
 
 ## 相关文档
 
-- **预览站**：<https://wwwjun.github.io/WeUI-skill/>
+- **预览站**：<https://wwwjun.github.io/weui/>
 - [`SKILL.md`](SKILL.md) —— Skill 视角的使用说明与任务路由
 - [`AGENTS.md`](AGENTS.md) —— Codex / Cursor / WorkBuddy 等工具的兼容入口
 - [`styles/minimal/style.md`](styles/minimal/style.md) / [`styles/song-aesthetic/style.md`](styles/song-aesthetic/style.md) —— 两套风格的唯一入口

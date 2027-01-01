@@ -3,23 +3,22 @@
 > 按浓度的语义 token 落地的 React 组件库：**68 个导出组件，覆盖 WeUI-skill 规范 58 类组件契约的全部 58 类**。
 > 样式只引用语义 token，换风格只换主题文件；深浅模式只换 token 值，不改布局、间距、字号与结构。
 
-本仓库自 [WeUI-skill](https://github.com/wwwjun/WeUI-skill)（平台中立的 UI 设计规范包）迁出独立维护：组件实现、测试与构建在此仓库，设计规范（`styles/<风格>/style.md` + `references/components.md`）仍在规范包内。
+本包位于 weui monorepo 的 `packages/react`：组件实现、测试与构建在此包；设计规范（`packages/skill/styles/<风格>/style.md` + `packages/skill/references/components.md`）与样式单一来源（`packages/styles`）都在同仓。
 
 ## 在线文档
 
 组件库配套文档站（antd 风格：介绍 / 快速上手 / 主题定制 / 组件总览 / 每个组件的实时示例与 API 表）：
 
-- **在线地址（GitHub Pages）**：https://wwwjun.github.io/WeUI-react/ （推送 main 后由 `.github/workflows/docs.yml` 部署 `site/`，也可手动触发 workflow_dispatch）
-- **WeUI 生态总览**：https://wwwjun.github.io/WeUI-skill/ （与 Vue / Svelte / Core / Styles / Skill 一页切换）
+- **在线地址（GitHub Pages）**：https://wwwjun.github.io/weui/react/ （推送 main 后由仓库根 `.github/workflows/pages.yml` 统一构建部署，也可手动触发）
+- **WeUI 生态总览**：https://wwwjun.github.io/weui/ （与 Vue / Svelte / Core / Styles / Skill 一页切换）
 
 ```bash
-npm run docs        # 本地开发（http://localhost:5173）
-npm run docs:build  # 构建到 docs/dist/
-DOCS_BASE=/WeUI-react/ npm run docs:build  # 构建子路径版静态站（GitHub Pages 用）
-# 把 docs/dist 同步到 site/ 后提交，推送 main 即自动部署
+npm run docs -w @weui-skill/react        # 本地开发（http://localhost:5173）
+npm run docs:build -w @weui-skill/react  # 构建到 packages/react/docs/dist/
+npm run site                             # 仓库根：聚合全部子站到 site/dist/（含本包文档，base=/weui/react/）
 ```
 
-源码在 `docs/`：`pages/` 是指南页，`content/` 是按类别组织的组件文档（`basic` / `layout` / `display` / `navigation` / `overlay` / `form` / `complex` / `misc`），演示直接引用 `src/` 组件源码实时渲染。线上地址见上（`docs/dist` 静态部署），也可从 WeUI 生态总览页直接切换打开。
+源码在 `docs/`：`pages/` 是指南页，`content/` 是按类别组织的组件文档（`basic` / `layout` / `display` / `navigation` / `overlay` / `form` / `complex` / `misc`），演示直接引用 `src/` 组件源码实时渲染。线上地址见上，也可从 WeUI 生态总览页直接切换打开。
 
 ## 安装与用法
 
@@ -93,14 +92,16 @@ import "@weui-skill/react/themes/song-aesthetic.css";
 
 ## 开发
 
+在 monorepo 根目录执行（或进入 `packages/react` 后去掉 `-w @weui-skill/react`）：
+
 ```bash
-npm install              # 安装开发依赖（需要 Node 22.22.2+、24.15.0+ 或 26+，受测试依赖 jsdom 限制）
-npm run themes           # 生成主题文件
-npm run verify           # 组件样式校验
-npm run dev              # 开发预览（playground 渲染全部导出组件）
-npm run typecheck        # 类型检查
-npm run test             # 单元测试
-npm run build            # 构建、生成类型声明并自检入口
+npm install                              # 根目录安装全部 workspace 依赖（Node 22.22.2+ / 24.15.0+ / 26+）
+npm run themes -w @weui-skill/react      # 生成主题文件
+npm run verify -w @weui-skill/react      # 组件样式校验
+npm run dev -w @weui-skill/react         # 开发预览（playground 渲染全部导出组件）
+npm run typecheck -w @weui-skill/react   # 类型检查
+npm run test -w @weui-skill/react        # 单元测试
+npm run build -w @weui-skill/react       # 构建、生成类型声明并自检入口
 ```
 
 ## 尚未实现

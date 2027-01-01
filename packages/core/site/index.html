@@ -221,7 +221,7 @@
         <a href="#start">快速开始</a>
       </nav>
       <div class="header-right">
-        <a class="pill" href="https://github.com/wwwjun/WeUI-skill" rel="noopener">@weui-skill/core</a>
+        <a class="pill" href="https://github.com/wwwjun/weui/tree/main/packages/core" rel="noopener">@weui-skill/core</a>
         <button class="icon-btn" type="button" id="theme-toggle" aria-label="切换深浅色">深浅切换</button>
       </div>
     </div>
@@ -235,7 +235,7 @@
       <div class="hero-actions">
         <a class="btn btn-primary" href="#modules">查看 13 个模块</a>
         <a class="btn" href="#start">快速开始</a>
-        <a class="btn btn-ghost" href="https://wwwjun.github.io/WeUI-skill/">← 返回 WeUI 生态总览</a>
+        <a class="btn btn-ghost" href="../">← 返回 WeUI 生态总览</a>
       </div>
       <div class="stats" role="list">
         <div class="stat" role="listitem"><b>13</b><span>核心模块</span></div>
@@ -370,7 +370,7 @@
       <div class="section-head">
         <p class="kicker">Quick Start</p>
         <h2 id="start-title">快速开始</h2>
-        <p>三库以本地 <code>file:../WeUI-core</code> 依赖引用本包（npm 软链到 <code>node_modules/@weui-skill/core</code>）；库内对应文件只保留 re-export。</p>
+        <p>三库在同一个 monorepo 内通过 npm workspaces 依赖本包（<code>package.json</code> 声明 <code>"@weui-skill/core": "^0.1.0"</code>，npm 软链到 <code>node_modules/@weui-skill/core</code>）；库内对应文件只保留 re-export。</p>
       </div>
       <div class="code-grid">
         <div>
@@ -383,10 +383,10 @@ applyTheme(<span class="k">"dark"</span>);
         </div>
         <div>
           <p class="code-block-title">本地开发</p>
-<pre><span class="k">npm install</span>      <span class="c"># prepare 自动构建</span>
-<span class="k">npm run build</span>    <span class="c"># tsc → dist</span>
-<span class="k">npm test</span>         <span class="c"># vitest + jsdom</span>
-<span class="k">npm run typecheck</span></pre>
+<pre><span class="k">npm install</span>                       <span class="c"># 根目录一次安装全部 workspace</span>
+<span class="k">npm run build -w @weui-skill/core</span>  <span class="c"># tsc → packages/core/dist</span>
+<span class="k">npm test -w @weui-skill/core</span>       <span class="c"># vitest + jsdom</span>
+<span class="k">npm run typecheck -w @weui-skill/core</span></pre>
         </div>
       </div>
     </section>
@@ -398,19 +398,19 @@ applyTheme(<span class="k">"dark"</span>);
         <p>本包由三个组件库共用；全部项目的在线站点与规范包入口都在总览页可切换。</p>
       </div>
       <div class="eco">
-        <a href="https://wwwjun.github.io/WeUI-skill/"><b>WeUI 生态总览</b><span>规范包、三库文档、核心层与样式包的总入口</span><em>总览页 →</em></a>
-        <a href="https://wwwjun.github.io/WeUI-vue/"><b>WeUI Vue</b><span>Vue3 组件库在线文档</span><em>文档站 →</em></a>
-        <a href="https://wwwjun.github.io/WeUI-svelte/"><b>WeUI Svelte</b><span>Svelte 5 组件库在线文档</span><em>文档站 →</em></a>
-        <a href="https://wwwjun.github.io/WeUI-react/"><b>WeUI React</b><span>React 组件库在线文档</span><em>文档站 →</em></a>
-        <a href="https://wwwjun.github.io/WeUI-skill/styles/"><b>WeUI Styles</b><span>规范样式单一来源与实时预览</span><em>样式包 →</em></a>
-        <a href="https://github.com/wwwjun/WeUI-skill" rel="noopener"><b>WeUI-skill 仓库</b><span>平台中立设计规范 · GitHub</span><em>GitHub →</em></a>
+        <a href="../"><b>WeUI 生态总览</b><span>规范包、三库文档、核心层与样式包的总入口</span><em>总览页 →</em></a>
+        <a href="../vue/"><b>WeUI Vue</b><span>Vue3 组件库在线文档</span><em>文档站 →</em></a>
+        <a href="../svelte/"><b>WeUI Svelte</b><span>Svelte 5 组件库在线文档</span><em>文档站 →</em></a>
+        <a href="../react/"><b>WeUI React</b><span>React 组件库在线文档</span><em>文档站 →</em></a>
+        <a href="../styles/"><b>WeUI Styles</b><span>规范样式单一来源与实时预览</span><em>样式包 →</em></a>
+        <a href="https://github.com/wwwjun/weui" rel="noopener"><b>WeUI monorepo 仓库</b><span>核心层、样式包、三库与规范包 · GitHub</span><em>GitHub →</em></a>
       </div>
     </section>
   </main>
 
   <footer class="site-header" style="position:static;background:none;border-bottom:0;margin-top:88px;padding:0 32px 56px;max-width:1040px;margin-left:auto;margin-right:auto;border-top:1px solid var(--border);">
     <span>@weui-skill/core · 0.1.0 · MIT-style internal</span>
-    <a href="https://wwwjun.github.io/WeUI-skill/">生态总览</a>
+    <a href="../">生态总览</a>
     <span class="spacer"></span>
     <span>三库共用 · 单一实现</span>
   </footer>

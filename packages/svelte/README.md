@@ -1,14 +1,14 @@
 # WeUI-svelte · 宋代美学 Svelte 5 组件库
 
-> React 版 [`../WeUI-react`](../WeUI-react) 的 Svelte 5 + runes 全量移植：**68 个导出组件与 React 版一一对应**，CSS 原样复用（不重写样式），逻辑层按 Svelte 组件模型重写。
+> 本包位于 weui monorepo 的 `packages/svelte`，是 React 版 [`../react`](../react) 的 Svelte 5 + runes 全量移植：**68 个导出组件与 React 版一一对应**，CSS 由 `packages/styles` 单一来源同步（不重写样式），逻辑层按 Svelte 组件模型重写。
 > 样式只引用语义 token，换风格只换主题文件；深浅模式只换 token 值，不改布局、间距、字号与结构。
 
 ## 在线文档
 
-- **在线地址（GitHub Pages）**：https://wwwjun.github.io/WeUI-svelte/ （推送 main 后由 `.github/workflows/docs.yml` 将 `site/` 发布到 `gh-pages` 分支，GitHub Pages 由该分支提供）
-- **WeUI 生态总览**：https://wwwjun.github.io/WeUI-skill/ （与 React / Vue / Core / Styles / Skill 一页切换）
+- **在线地址（GitHub Pages）**：https://wwwjun.github.io/weui/svelte/ （推送 main 后由仓库根 `.github/workflows/pages.yml` 统一构建部署，也可手动触发）
+- **WeUI 生态总览**：https://wwwjun.github.io/weui/ （与 React / Vue / Core / Styles / Skill 一页切换）
 
-文档站源码在 `docs/`（Vite 独立应用）：`npm run docs` 本地开发（http://localhost:5173），`npm run docs:build` 构建到 `docs/dist/`（静态部署）；GitHub Pages 版用 `DOCS_BASE=/WeUI-svelte/ npm run docs:build` 构建后同步到 `site/` 提交，推送 main 由 `.github/workflows/docs.yml` 部署。演示直接引用 `src/` 组件源码实时渲染。
+文档站源码在 `docs/`（Vite 独立应用）：`npm run docs -w @weui-skill/svelte` 本地开发（http://localhost:5173），`npm run docs:build -w @weui-skill/svelte` 构建到 `packages/svelte/docs/dist/`；`npm run site`（仓库根）会把本包文档以 `/weui/svelte/` 为 base 聚合进 `site/dist/`。演示直接引用 `src/` 组件源码实时渲染。
 
 ## 安装与用法
 
@@ -113,19 +113,21 @@ export default defineConfig({ plugins: [svelte(), weuiSvelteStyles()] });
 
 ## 开发
 
+在 monorepo 根目录执行（或进入 `packages/svelte` 后去掉 `-w @weui-skill/svelte`）：
+
 ```bash
-npm install              # 安装开发依赖（需要 Node 22+）
-npm run themes           # 生成主题文件
-npm run entries          # 生成按需引入入口（每组件子路径 + 聚合样式，同步 package.json exports）
-npm run verify           # 组件样式校验
-npm run dev              # 开发预览（playground 渲染全部导出组件，/dev/ 路径）
-npm run typecheck        # svelte-check 类型检查
-npm run test             # 单元测试（vitest + @testing-library/svelte，vmThreads 池）
-npm run check:ssr        # SSR 冒烟：全量导出逐个用 svelte/server 真实渲染（读取 body），确认不触碰 DOM 且 SSR 输出无悬空 id 引用
-npm run build            # svelte-package 构建、生成类型声明并自检入口
-npm run docs             # 文档站开发预览（http://localhost:5173/，独立入口 docs/）
-npm run docs:build       # 文档站生产构建（docs/dist/）
-npm run check            # 一键全查：verify → typecheck → test → build → check:ssr
+npm install                              # 根目录安装全部 workspace 依赖
+npm run themes -w @weui-skill/svelte     # 生成主题文件
+npm run entries -w @weui-skill/svelte    # 生成按需引入入口（每组件子路径 + 聚合样式，同步 package.json exports）
+npm run verify -w @weui-skill/svelte     # 组件样式校验
+npm run dev -w @weui-skill/svelte        # 开发预览（playground 渲染全部导出组件，/dev/ 路径）
+npm run typecheck -w @weui-skill/svelte  # svelte-check 类型检查
+npm run test -w @weui-skill/svelte       # 单元测试（vitest + @testing-library/svelte，vmThreads 池）
+npm run check:ssr -w @weui-skill/svelte  # SSR 冒烟：全量导出逐个用 svelte/server 真实渲染
+npm run build -w @weui-skill/svelte      # svelte-package 构建、生成类型声明并自检入口
+npm run docs -w @weui-skill/svelte       # 文档站开发预览（http://localhost:5173/，独立入口 docs/）
+npm run docs:build -w @weui-skill/svelte # 文档站生产构建（docs/dist/）
+npm run check -w @weui-skill/svelte      # 一键全查：verify → typecheck → test → build → check:ssr
 ```
 
 ## 文档站

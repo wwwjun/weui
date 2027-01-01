@@ -9,7 +9,7 @@
  */
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { collectMissingTargets, readPackageJson, reportMissing } from "../../WeUI-skill/scripts/shared/export-common.mjs";
+import { collectMissingTargets, readPackageJson, reportMissing } from "../../../scripts/shared/export-common.mjs";
 
 const pkgDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 reportMissing(collectMissingTargets(pkgDir, readPackageJson(pkgDir)));

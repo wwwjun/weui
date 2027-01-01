@@ -1,8 +1,8 @@
 {
   "name": "weui-skill",
   "version": "1.0.0",
-  "description": "WeUI-skill：平台中立的 UI 设计规范技能包：58 类组件契约 × 2 套自包含风格包（极简 / 宋代美学），支持 Claude Code / Trae / Codex / Cursor / WorkBuddy 等 AI 工具，npx 一键安装；生态总览：https://wwwjun.github.io/WeUI-skill/",
-  "homepage": "https://wwwjun.github.io/WeUI-skill/",
+  "description": "WeUI-skill：平台中立的 UI 设计规范技能包：58 类组件契约 × 2 套自包含风格包（极简 / 宋代美学），支持 Claude Code / Trae / Codex / Cursor / WorkBuddy 等 AI 工具，npx 一键安装；生态总览：https://wwwjun.github.io/weui/",
+  "homepage": "https://wwwjun.github.io/weui/",
   "type": "module",
   "bin": {
     "weui-skill": "bin/weui-skill.mjs"
@@ -18,9 +18,7 @@
     "README.md"
   ],
   "scripts": {
-    "verify": "node scripts/verify.mjs",
-    "check:libs": "node scripts/check-consistency.mjs",
-    "site": "node scripts/build-site.mjs"
+    "verify": "node scripts/verify.mjs"
   },
   "engines": {
     "node": ">=18"
@@ -39,5 +37,11 @@
     "components",
     "wcag"
   ],
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wwwjun/weui.git",
+    "directory": "packages/skill"
+  },
+  "devDependencies": {}
 }

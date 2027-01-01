@@ -19,22 +19,22 @@ description: 平台中立的 UI 规范与多风格主题包。每个风格一个
 | `references/implementation.md` | 可选：命名约定、文件组织、参考实现范式（AI 生成组件库时读） |
 | `references/platform-mapping.md` | 可选：token 到 Web / iOS / Android / Tailwind 的映射规则 |
 | `tokens/design-tokens.json` | 可选：中性基准值（W3C 格式，light/dark），仅供构建导出，生成页面时不必读 |
-| 参考实现 | 独立仓库 [WeUI-react](https://github.com/wwwjun/WeUI-react)（不在本仓库内）：按本规范落地的 React 组件库 `@weui-skill/react`，宋代美学风格 68 个导出组件覆盖全部 58 类契约，尚未发布到 npm |
+| 参考实现 | 同仓 [packages/react](https://github.com/wwwjun/weui/tree/main/packages/react)（及 `packages/vue`、`packages/svelte`）：按本规范落地的组件库，宋代美学风格 68 个导出组件覆盖全部 58 类契约，尚未发布到 npm |
 
 现有风格：`minimal`（极简主义）、`song-aesthetic`（宋代美学）。
 
 ## 在线站点（WeUI 生态）
 
-生态总入口（GitHub Pages，页内顶部可切换全部项目站点）：<https://wwwjun.github.io/WeUI-skill/>
+生态总入口（GitHub Pages，同一站点子路径，页内顶部可切换全部子项目）：<https://wwwjun.github.io/weui/>
 
 | 项目 | 包名 | 在线站点 |
 |---|---|---|
-| WeUI-skill（规范包） | `weui-skill` | <https://wwwjun.github.io/WeUI-skill/> |
-| WeUI-react | `@weui-skill/react` | <https://wwwjun.github.io/WeUI-react/> |
-| WeUI-vue | `@weui-skill/vue` | <https://wwwjun.github.io/WeUI-vue/> |
-| WeUI-svelte | `@weui-skill/svelte` | <https://wwwjun.github.io/WeUI-svelte/> |
-| WeUI-core | `@weui-skill/core` | <https://wwwjun.github.io/WeUI-skill/core/> |
-| WeUI-styles | `@weui-skill/styles` | <https://wwwjun.github.io/WeUI-skill/styles/> |
+| WeUI-skill（规范包） | `weui-skill` | <https://wwwjun.github.io/weui/> |
+| WeUI-react | `@weui-skill/react` | <https://wwwjun.github.io/weui/react/> |
+| WeUI-vue | `@weui-skill/vue` | <https://wwwjun.github.io/weui/vue/> |
+| WeUI-svelte | `@weui-skill/svelte` | <https://wwwjun.github.io/weui/svelte/> |
+| WeUI-core | `@weui-skill/core` | <https://wwwjun.github.io/weui/core/> |
+| WeUI-styles | `@weui-skill/styles` | <https://wwwjun.github.io/weui/styles/> |
 
 ## 使用方式
 
@@ -48,12 +48,12 @@ description: 平台中立的 UI 规范与多风格主题包。每个风格一个
 | 任务 | 必读 | 按需 |
 |---|---|---|
 | 生成一个页面 / 落地页 | 该风格 `style.md` | foundations 响应式小节 |
-| 实现某个组件（目标框架） | `style.md` 对应行 + `components.md` 对应行 | `implementation.md` 范式、`platform-mapping.md`；目标框架是 React 且风格为宋代美学时，先看 独立仓库 [WeUI-react](https://github.com/wwwjun/WeUI-react) 里有没有现成组件 |
+| 实现某个组件（目标框架） | `style.md` 对应行 + `components.md` 对应行 | `implementation.md` 范式、`platform-mapping.md`；目标框架是 React 且风格为宋代美学时，先看同仓 [packages/react](https://github.com/wwwjun/weui/tree/main/packages/react) 里有没有现成组件（Vue / Svelte 分别见 `packages/vue`、`packages/svelte`） |
 | 在 React 项目里使用现成组件（宋代美学） | 根目录 `README.md`「React 组件库」一节 | 需要新增组件时：`style.md` 对应行 + `implementation.md` |
 | 从零搭组件库 | `style.md` + `components.md` 全文 + `implementation.md` | `a11y-checklist.json` 验收 |
 | 跨端（iOS/Android）实现 | `style.md` + `platform-mapping.md` | `components.md` 平台差异备忘 |
 | 深色模式接入 | `style.md` Token 表 | foundations 深色模式 |
-| 校验产出 | `scripts/verify.mjs`（`node scripts/verify.mjs`，零依赖 Node ≥ 18；组件样式校验已迁至 WeUI-react 仓库（scripts/verify-css.mjs）） | `a11y-checklist.json` |
+| 校验产出 | `scripts/verify.mjs`（`node scripts/verify.mjs`，零依赖 Node ≥ 18；组件样式校验由同仓三库的 `scripts/verify-css.mjs` 负责） | `a11y-checklist.json` |
 
 ## 不可让位的底线
 

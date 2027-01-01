@@ -15,14 +15,14 @@
  * 依赖闭包由模块图自动传递（style.ts 只 import 直接依赖，依赖的依赖由其自身 style.ts 负责）；
  * 使用 useFloating 的目录自行附带 _floating.css。
  *
- * index.ts 解析与导出名解析原语单一来源在 WeUI-skill/scripts/shared/entry-common.mjs；
+ * index.ts 解析与导出名解析原语单一来源在 scripts/shared/entry-common.mjs；
  * 本文件只保留 Vue 的输出形态（src 内生成物 + style.ts 模块图 + resolver）。
  * 生成文件带勿改标记，src/index.ts 变化后重新运行本脚本即可同步。
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseIndexExports, parseExportName } from "../../WeUI-skill/scripts/shared/entry-common.mjs";
+import { parseIndexExports, parseExportName } from "../../../scripts/shared/entry-common.mjs";
 
 const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(PKG_ROOT, "src");

@@ -1,8 +1,8 @@
 # @weui-skill/styles
 
-> **在线站点**：<https://wwwjun.github.io/WeUI-skill/styles/>（Token 表 + 真实组件实时预览） · **WeUI 生态总览**：<https://wwwjun.github.io/WeUI-skill/>
+> **在线站点**：<https://wwwjun.github.io/weui/styles/>（Token 表 + 真实组件实时预览） · **WeUI 生态总览**：<https://wwwjun.github.io/weui/>
 
-WeUI-skill 三库（react / vue / svelte）**规范样式单一来源**。
+本包位于 weui monorepo 的 `packages/styles`，是 React / Vue / Svelte 三库（`packages/react` / `packages/vue` / `packages/svelte`）的**规范样式单一来源**。
 
 ## 内容
 
@@ -17,14 +17,15 @@ WeUI-skill 三库（react / vue / svelte）**规范样式单一来源**。
 
 ## 使用
 
-改动任何样式只改本包，然后同步到三库：
+改动任何样式只改本包，然后在仓库根同步到三库：
 
 ```bash
-node scripts/sync-styles.mjs          # 写入三库
-node scripts/sync-styles.mjs --check  # 只比对，退出码 1 = 有差异
+npm run sync                          # 写入三库（= npm run sync -w @weui-skill/styles）
+npm run sync:check                    # 只比对，退出码 1 = 有差异
+# 也可直接：node packages/styles/scripts/sync-styles.mjs [--check]
 ```
 
-三库的 `npm run verify`（verify-css.mjs）内置新鲜度检查：库内样式与规范包不一致即报错；
-`WeUI-skill/scripts/check-consistency.mjs` 同样以本包为基准。
+三库的 `npm run verify`（`packages/<库>/scripts/verify-css.mjs`）内置新鲜度检查：库内样式与规范包不一致即报错；
+根目录 `scripts/check-consistency.mjs` 同样以本包为基准。
 
 新增组件：在 `components/` 放 CSS → 在 `style.css` 登记 @import → 同步。

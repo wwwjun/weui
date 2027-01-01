@@ -9,7 +9,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { PKG_ROOT, buildThemeCss, STYLE_NAMES } from "./build-themes.mjs";
 import { buildEntries } from "./build-entries.mjs";
-import { collectStyleIssues, reportVerifyCss } from "../../WeUI-skill/scripts/shared/verify-css-core.mjs";
+import { collectStyleIssues, reportVerifyCss } from "../../../scripts/shared/verify-css-core.mjs";
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
 if (isMain)

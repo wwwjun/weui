@@ -25,11 +25,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 /** 规范包根（@weui-skill/styles） */
 export const CANONICAL_ROOT = join(here, "..");
 
-/** 三库位置与包名（sync-styles 与三库 scripts 同级 Workspace 布局约定） */
+/** 三库位置与包名（monorepo：packages/styles 的兄弟目录 packages/{react,vue,svelte}） */
 export const LIBS = {
-  react: { root: join(CANONICAL_ROOT, "..", "WeUI-react"), pkg: "@weui-skill/react" },
-  vue: { root: join(CANONICAL_ROOT, "..", "WeUI-vue"), pkg: "@weui-skill/vue" },
-  svelte: { root: join(CANONICAL_ROOT, "..", "WeUI-svelte"), pkg: "@weui-skill/svelte" },
+  react: { root: join(CANONICAL_ROOT, "..", "react"), pkg: "@weui-skill/react" },
+  vue: { root: join(CANONICAL_ROOT, "..", "vue"), pkg: "@weui-skill/vue" },
+  svelte: { root: join(CANONICAL_ROOT, "..", "svelte"), pkg: "@weui-skill/svelte" },
 };
 
 function walkCss(dir, out = []) {

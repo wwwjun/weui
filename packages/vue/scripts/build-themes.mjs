@@ -10,7 +10,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { buildThemeCss, STYLE_NAMES } from "../../WeUI-styles/scripts/build-themes.mjs";
+import { buildThemeCss, STYLE_NAMES } from "../../styles/scripts/build-themes.mjs";
 
 export { buildThemeCss, STYLE_NAMES };
 /** 本库包根 */

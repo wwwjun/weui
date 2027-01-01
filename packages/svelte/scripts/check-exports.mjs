@@ -21,7 +21,7 @@ import {
   collectMissingTargets,
   readPackageJson,
   reportMissing,
-} from "../../WeUI-skill/scripts/shared/export-common.mjs";
+} from "../../../scripts/shared/export-common.mjs";
 
 const pkgDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = readPackageJson(pkgDir);

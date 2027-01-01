@@ -38,7 +38,7 @@
     <a href="#/components" class={navCls(route.startsWith("components"))}>组件</a>
   </nav>
   <div class="doc-header-right">
-    <a class="doc-github" href="https://github.com/wwwjun/WeUI-skill" target="_blank" rel="noreferrer">
+    <a class="doc-github" href="https://github.com/wwwjun/weui" target="_blank" rel="noreferrer">
       GitHub
     </a>
     <Switch
