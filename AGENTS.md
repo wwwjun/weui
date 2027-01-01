@@ -4,6 +4,19 @@
 
 > 当前开发进度、已完成组件、精确断点与续作约定见根目录 `PROGRESS.md`；继续批量实现组件前请先读它。
 
+## 在线站点（WeUI 生态）
+
+生态总入口（页内顶部可切换全部项目站点）：<https://wwwjun.github.io/WeUI-skill/>
+
+| 项目 | 包名 | 在线站点 |
+|---|---|---|
+| WeUI-skill（规范包） | `weui-skill` | <https://wwwjun.github.io/WeUI-skill/> |
+| WeUI-react | `@weui-skill/react` | <https://wwwjun.github.io/WeUI-react/> |
+| WeUI-vue | `@weui-skill/vue` | <https://wwwjun.github.io/WeUI-vue/> |
+| WeUI-svelte | `@weui-skill/svelte` | <https://wwwjun.github.io/WeUI-svelte/> |
+| WeUI-core | `@weui-skill/core` | <https://wwwjun.github.io/WeUI-skill/core/> |
+| WeUI-styles | `@weui-skill/styles` | <https://wwwjun.github.io/WeUI-skill/styles/> |
+
 ## 任务路由
 
 | 任务 | 必读 | 按需 |

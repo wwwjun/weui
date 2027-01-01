@@ -3,7 +3,8 @@
 > **58 类组件契约 × 2 套自包含风格包 × 机器可读验收清单**。
 > 为「让 AI 生成规范、可落地、无障碍达标的界面」而设计，不绑定任何技术框架。
 
-**在线预览站**：<https://wwwjun.github.io/WeUI-skill/>（极简 `/minimal/` · 宋代美学 `/song-aesthetic/`）
+**在线总览（GitHub Pages，生态总入口，页内可切换全部项目站点）**：<https://wwwjun.github.io/WeUI-skill/>
+（同站另含极简 `/minimal/` · 宋代美学 `/song-aesthetic/` 两套风格包预览）
 
 ## 这是什么
 
@@ -14,6 +15,21 @@
 - **换风格只换数值**：两套风格共用同一组语义 token 名称与组件契约，切换风格不新增 token、不放宽结构与无障碍底线。
 - **机器可验收**：`scripts/verify.mjs` 自动校验 token 一致性、WCAG 对比度、组件齐全度；`references/a11y-checklist.json` 提供逐项断言清单。
 - **已有参考实现**：[WeUI-react](https://github.com/wwwjun/WeUI-react)（独立仓库）是按本规范落地的 React 组件库（目前为宋代美学，68 个导出组件），既可直接用于 React 项目，也可作为其他框架实现时的对照。
+
+## 生态与在线站点
+
+WeUI 生态下每个项目都有独立在线站点与 URL；总览页顶部可一键切换（站内 iframe 打开，不离开页面）：
+
+| 项目 | 包名 | 在线站点 | 说明 |
+|---|---|---|---|
+| **WeUI-skill** | `weui-skill` | <https://wwwjun.github.io/WeUI-skill/> | 本规范包 · 生态总入口 |
+| **WeUI-react** | `@weui-skill/react` | <https://wwwjun.github.io/WeUI-react/> | 宋代美学 React 组件库文档 |
+| **WeUI-vue** | `@weui-skill/vue` | <https://wwwjun.github.io/WeUI-vue/> | Vue3 组件库文档 |
+| **WeUI-svelte** | `@weui-skill/svelte` | <https://wwwjun.github.io/WeUI-svelte/> | Svelte 5 组件库文档 |
+| **WeUI-core** | `@weui-skill/core` | <https://wwwjun.github.io/WeUI-skill/core/> | 框架无关核心层（13 模块 + 单测） |
+| **WeUI-styles** | `@weui-skill/styles` | <https://wwwjun.github.io/WeUI-skill/styles/> | 规范样式单一来源（Token 表 + 实时预览） |
+
+> 总览站点源码即 `pages/index.html`（`pages/sites/core`、`pages/sites/styles` 为同站托管的 core / styles 站点），由 `npm run site` 组装到 `pages/dist/`，推送 main 后经 GitHub Actions 部署到 GitHub Pages；各项目 README 与 `package.json`（`description` / `homepage`）均记录同一地址。
 
 ## 目录结构
 

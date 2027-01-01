@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-style="song-aesthetic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WeUI-styles · 规范样式单一来源</title>
+<meta name="description" content="@weui-skill/styles：WeUI-skill 三库（React / Vue / Svelte）的样式单一来源——65 个组件 CSS、base、recipes、tokens 与生成主题，改一处同步三库。">
+<meta name="color-scheme" content="light dark">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem("weui-theme");
+      var mode = stored === "light" || stored === "dark" ? stored
+        : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = mode;
+      var style = localStorage.getItem("weui-site-style");
+      if (style === "minimal" || style === "song-aesthetic") {
+        document.documentElement.dataset.style = style;
+      }
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="page.css">
+<!-- 主题文件由脚本切换：themes/song-aesthetic.css 或 themes/minimal.css（由 tokens + recipes 生成） -->
+<link rel="stylesheet" id="theme-css" href="themes/song-aesthetic.css">
+</head>
+<body>
+  <header class="page-header">
+    <div class="page-header-inner">
+      <span class="brand">WeUI-styles <small>@weui-skill/styles</small></span>
+      <nav class="page-nav" aria-label="页内导航">
+        <a href="#usage">使用方式</a>
+        <a href="#preview">实时预览</a>
+        <a href="#tokens">Token</a>
+        <a href="#components">组件</a>
+      </nav>
+      <div class="header-tools">
+        <div class="seg" role="group" aria-label="切换风格">
+          <button type="button" data-style-btn="song-aesthetic" class="is-active">宋代美学</button>
+          <button type="button" data-style-btn="minimal">极简主义</button>
+        </div>
+        <button type="button" class="ghost-btn" id="theme-toggle" aria-label="切换深浅色">深浅切换</button>
+        <a class="ghost-btn" href="https://wwwjun.github.io/WeUI-skill/">← 生态总览</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="简介">
+      <p class="kicker">@weui-skill/styles · Single Source of Truth</p>
+      <h1>规范样式，<br>只有一份来源</h1>
+      <p class="lead">65 个组件 CSS（<code>ax-</code> BEM）、<code>base</code>、<code>recipes</code>、<code>tokens</code> 与生成主题全部收口在本包；React / Vue / Svelte 三库的样式资产由 <code>scripts/sync-styles.mjs</code> 从本包生成，视觉永远同源。</p>
+      <div class="hero-actions">
+        <a class="ax-button ax-button--primary ax-button--md" href="#preview"><span class="ax-button__label">查看实时预览</span></a>
+        <a class="ax-button ax-button--md" href="#components"><span class="ax-button__label">浏览 65 个组件</span></a>
+        <a class="ax-button ax-button--ghost ax-button--md" href="https://github.com/wwwjun/WeUI-skill" rel="noopener"><span class="ax-button__label">规范包 WeUI-skill →</span></a>
+      </div>
+      <div class="stats" role="list">
+        <div class="stat" role="listitem"><b>65</b><span>组件 CSS（ax- BEM）</span></div>
+        <div class="stat" role="listitem"><b>66</b><span>style.css 全量入口 @import</span></div>
+        <div class="stat" role="listitem"><b>2</b><span>套自包含主题风格</span></div>
+        <div class="stat" role="listitem"><b>3</b><span>组件库同步消费</span></div>
+      </div>
+    </section>
+
+    <section id="usage" aria-labelledby="usage-title">
+      <div class="section-head">
+        <p class="kicker">Workflow</p>
+        <h2 id="usage-title">改样式只改本包</h2>
+        <p>组件 CSS 只引用语义 token 与主题里的组件变量，不写具体色值；<code>tokens/</code> 固化每套风格的 token，<code>recipes/</code> 承载组件变量，<code>themes/</code> 由生成器产出。</p>
+      </div>
+      <div class="usage">
+        <div>
+          <p>本包与三库的分工：本包是唯一权威源，三库保留同名相对路径的副本；<code>sync-styles.mjs --check</code> 与各库 <code>npm run verify</code> 会校验新鲜度，库内样式漂移立即报错。</p>
+          <table class="map-table">
+            <thead><tr><th>目录 / 文件</th><th>说明</th><th>库内落点</th></tr></thead>
+            <tbody>
+              <tr><td>components/**</td><td>组件 CSS（ax- BEM）</td><td>src/components/**</td></tr>
+              <tr><td>base.css</td><td>焦点环、点击区外扩、视觉隐藏</td><td>src/styles/base.css</td></tr>
+              <tr><td>style.css</td><td>全量入口（66 条 @import）</td><td>src/styles/style.css</td></tr>
+              <tr><td>recipes/*.css</td><td>每风格的组件变量</td><td>src/styles/recipes/</td></tr>
+              <tr><td>tokens/*/theme.css</td><td>每风格 token</td><td>tokens/</td></tr>
+              <tr><td>themes/*.css</td><td>由 tokens + recipes 生成</td><td>src/styles/themes/</td></tr>
+              <tr><td>docs.css</td><td>三库文档站共用排版</td><td>docs/docs.css</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+<pre><span class="c"># 1. 生成两套主题（tokens + recipes → themes）</span>
+<span class="k">node</span> scripts/build-themes.mjs
+
+<span class="c"># 2. 同步到 React / Vue / Svelte 三库</span>
+<span class="k">node</span> scripts/sync-styles.mjs
+
+<span class="c"># 3. 只比对，退出码 1 = 有差异</span>
+<span class="k">node</span> scripts/sync-styles.mjs --check</pre>
+          <p style="margin-top: var(--space-sm);">新增组件：在 <code>components/</code> 放 CSS → 在 <code>style.css</code> 登记 <code>@import</code> → 运行同步脚本。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="preview" aria-labelledby="preview-title">
+      <div class="section-head">
+        <p class="kicker">Live Preview</p>
+        <h2 id="preview-title">实时预览</h2>
+        <p>下面所有示例都直接使用本包真实组件 CSS 与当前主题文件渲染；切换右上角风格与深浅，整页（含以下组件）同步变化。</p>
+      </div>
+      <div class="preview">
+        <div class="preview-bar">
+          <span>当前主题：<code id="preview-theme-label">themes/song-aesthetic.css</code></span>
+          <span>组件样式：<code>style.css</code> · 页面排版：<code>page.css</code></span>
+        </div>
+        <div class="preview-grid">
+          <div class="demo wide">
+            <div class="demo-title"><strong>Button</strong><span>ax-button · 主 / 次 / 文字 / 危险 / 虚线</span></div>
+            <div class="demo-row">
+              <button class="ax-button ax-button--primary ax-button--md" type="button"><span class="ax-button__label">保存</span></button>
+              <button class="ax-button ax-button--md" type="button"><span class="ax-button__label">取消</span></button>
+              <button class="ax-button ax-button--ghost ax-button--md" type="button"><span class="ax-button__label">文字按钮</span></button>
+              <button class="ax-button ax-button--danger ax-button--md" type="button"><span class="ax-button__label">删除</span></button>
+              <button class="ax-button ax-button--dashed ax-button--md" type="button"><span class="ax-button__label">添加一项</span></button>
+            </div>
+            <div class="demo-row" style="margin-top: var(--space-md);">
+              <button class="ax-button ax-button--sm" type="button"><span class="ax-button__label">小</span></button>
+              <button class="ax-button ax-button--md" type="button"><span class="ax-button__label">中</span></button>
+              <button class="ax-button ax-button--lg" type="button"><span class="ax-button__label">大</span></button>
+              <button class="ax-button ax-button--md" type="button" disabled><span class="ax-button__label">已禁用</span></button>
+              <button class="ax-button ax-button--primary ax-button--md is-loading" type="button" disabled>
+                <span class="ax-button__spinner" aria-hidden="true"><span class="ax-spinner ax-spinner--sm"></span></span>
+                <span class="ax-button__label">提交中</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="demo">
+            <div class="demo-title"><strong>Tag</strong><span>ax-tag · outline / soft / solid</span></div>
+            <div class="demo-row">
+              <span class="ax-tag ax-tag--outline"><span class="ax-tag__label">描边</span></span>
+              <span class="ax-tag ax-tag--soft"><span class="ax-tag__label">弱化</span><span class="ax-tag__count">12</span></span>
+              <span class="ax-tag ax-tag--solid"><span class="ax-tag__label">实心</span></span>
+              <span class="ax-tag ax-tag--outline"><span class="ax-tag__label">可筛选</span><span class="ax-tag__count">8</span></span>
+            </div>
+            <p class="demo-note">同屏最多使用两种变体；计数为 0 时整个标签不渲染。</p>
+          </div>
+
+          <div class="demo">
+            <div class="demo-title"><strong>Badge · Avatar · Kbd · Link</strong><span>小件组合</span></div>
+            <div class="demo-row" style="gap: var(--space-lg);">
+              <span class="ax-badge ax-badge--inline"><span class="ax-badge__count">8</span></span>
+              <span class="ax-badge">
+                <span class="ax-avatar ax-avatar--md"><span class="ax-avatar__initial">苏</span></span>
+                <span class="ax-badge__dot" role="img" aria-label="有新内容"></span>
+              </span>
+              <span class="ax-avatar-group">
+                <span class="ax-avatar ax-avatar--sm"><span class="ax-avatar__initial">郭</span></span>
+                <span class="ax-avatar ax-avatar--sm"><span class="ax-avatar__initial">范</span></span>
+                <span class="ax-avatar ax-avatar--sm ax-avatar--more"><span class="ax-avatar__initial">+3</span></span>
+              </span>
+              <span><kbd class="ax-kbd">⌘</kbd> <kbd class="ax-kbd">K</kbd></span>
+              <a class="ax-link" href="#preview">正文链接</a>
+              <a class="ax-link ax-link--standalone" href="#preview">独立链接<span class="ax-link__arrow" aria-hidden="true">→</span></a>
+            </div>
+          </div>
+
+          <div class="demo wide">
+            <div class="demo-title"><strong>Alert</strong><span>ax-alert · info / success / warning / danger</span></div>
+            <div class="demo-col">
+              <div class="ax-alert ax-alert--info" role="status">
+                <svg class="ax-icon ax-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg>
+                <div class="ax-alert__content"><div class="ax-alert__title">提示</div><div class="ax-alert__body">深浅模式只切换 token 值，不改布局、间距、字号与结构。</div></div>
+              </div>
+              <div class="ax-alert ax-alert--success" role="status">
+                <svg class="ax-icon ax-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>
+                <div class="ax-alert__content"><div class="ax-alert__title">保存成功</div><div class="ax-alert__body">变更已写入草稿，可继续编辑。</div></div>
+              </div>
+              <div class="ax-alert ax-alert--warning" role="status">
+                <svg class="ax-icon ax-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>
+                <div class="ax-alert__content"><div class="ax-alert__title">样式包有新版本</div><div class="ax-alert__body">同步前请先运行 build-themes 生成主题文件。</div></div>
+              </div>
+              <div class="ax-alert ax-alert--danger" role="alert">
+                <svg class="ax-icon ax-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+                <div class="ax-alert__content"><div class="ax-alert__title">校验未通过</div><div class="ax-alert__body">库内样式与规范包不一致，请运行 sync-styles 重新同步。</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo">
+            <div class="demo-title"><strong>Field + Input</strong><span>ax-field · ax-input</span></div>
+            <div class="demo-col">
+              <div class="ax-field">
+                <label class="ax-field__label" for="demo-name">姓名</label>
+                <div class="ax-field__row">
+                  <div class="ax-input-wrap ax-input-wrap--md">
+                    <input id="demo-name" class="ax-input ax-input--md" placeholder="请输入姓名" value="苏轼">
+                  </div>
+                </div>
+                <p class="ax-field__message">下划线形态 · 辅助说明</p>
+              </div>
+              <div class="ax-field">
+                <label class="ax-field__label" for="demo-email">邮箱 <span class="ax-field__required" aria-hidden="true">*</span></label>
+                <div class="ax-field__row">
+                  <div class="ax-input-wrap ax-input-wrap--md">
+                    <input id="demo-email" class="ax-input ax-input--md" value="not-an-email" aria-invalid="true" aria-describedby="demo-email-error">
+                  </div>
+                </div>
+                <p class="ax-field__message ax-field__message--error" id="demo-email-error">请输入有效的邮箱地址</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo">
+            <div class="demo-title"><strong>Switch · Check · Spinner</strong><span>ax-switch · ax-check · ax-spinner</span></div>
+            <div class="demo-col">
+              <div class="demo-row" style="gap: var(--space-lg);">
+                <label class="ax-switch">
+                  <input type="checkbox" role="switch" class="ax-switch__input" checked>
+                  <span class="ax-switch__track" aria-hidden="true"><span class="ax-switch__knob"></span></span>
+                  <span class="ax-switch__label">接收更新通知</span>
+                </label>
+                <label class="ax-switch">
+                  <input type="checkbox" role="switch" class="ax-switch__input">
+                  <span class="ax-switch__track" aria-hidden="true"><span class="ax-switch__knob"></span></span>
+                  <span class="ax-switch__label">自动同步</span>
+                </label>
+              </div>
+              <div class="demo-row" style="gap: var(--space-lg);">
+                <label class="ax-check ax-check--checkbox"><input type="checkbox" class="ax-check__input" checked><span class="ax-check__label">记住登录状态</span></label>
+                <label class="ax-check ax-check--checkbox"><input type="checkbox" class="ax-check__input"><span class="ax-check__label">同时生成主题</span></label>
+              </div>
+              <div class="demo-row" style="gap: var(--space-lg);">
+                <label class="ax-check ax-check--radio"><input type="radio" name="demo-radio" class="ax-check__input" checked><span class="ax-check__label">宋代美学</span></label>
+                <label class="ax-check ax-check--radio"><input type="radio" name="demo-radio" class="ax-check__input"><span class="ax-check__label">极简主义</span></label>
+                <span class="ax-spinner" aria-hidden="true"></span>
+                <span class="ax-spinner ax-spinner--sm" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo wide">
+            <div class="demo-title"><strong>Card · Divider</strong><span>ax-card · ax-divider</span></div>
+            <div class="demo-row" style="align-items: flex-start; gap: var(--space-md);">
+              <div class="ax-card" style="max-width: 360px;">
+                <div class="ax-card__body">
+                  <div class="ax-card__head">
+                    <h3 class="ax-card__title">林泉高致</h3>
+                    <div class="ax-card__extra">宋 · 郭熙</div>
+                  </div>
+                  <div class="ax-card__text">山水有可行者，有可望者，有可游者，有可居者。样式只引用语义 token，换风格只换主题文件。</div>
+                  <div class="ax-card__actions">
+                    <button class="ax-button ax-button--primary ax-button--sm" type="button"><span class="ax-button__label">查看</span></button>
+                    <button class="ax-button ax-button--sm" type="button"><span class="ax-button__label">收藏</span></button>
+                  </div>
+                </div>
+              </div>
+              <div style="flex: 1; min-width: 200px;">
+                <div class="ax-divider"></div>
+                <div class="ax-divider" style="margin-top: var(--space-md);"><span class="ax-divider__text">分节标题</span></div>
+                <div class="ax-divider ax-divider--dashed" style="margin-top: var(--space-md);"></div>
+                <p class="demo-note">1px 细线，只引用 <code>--color-border</code>；虚线变体与带文字变体同源。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tokens" aria-labelledby="tokens-title">
+      <div class="section-head">
+        <p class="kicker">Design Tokens</p>
+        <h2 id="tokens-title">Token 表</h2>
+        <p>以下由脚本直接从 <code>tokens/&lt;风格&gt;/theme.css</code> 解析生成（浅色 <code>:root</code> 与深色 <code>[data-theme="dark"]</code>），随上方风格切换同步显示。</p>
+      </div>
+      <div class="token-panels" data-style-panel="song-aesthetic">
+  <p class="kicker" style="margin-bottom: var(--space-md);">宋代美学 Song Aesthetic · 共 69 个 token</p>
+<div class="token-group">
+  <h3>颜色 color（19）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--color-bg</td><td><span class="swatch" style="background:#F7F4ED"></span>#F7F4ED</td><td><span class="swatch" style="background:#15130F"></span>#15130F</td></tr>
+<tr><td>--color-surface</td><td><span class="swatch" style="background:#FFFDF8"></span>#FFFDF8</td><td><span class="swatch" style="background:#1C1914"></span>#1C1914</td></tr>
+<tr><td>--color-surface-muted</td><td><span class="swatch" style="background:#EFE9DE"></span>#EFE9DE</td><td><span class="swatch" style="background:#25211A"></span>#25211A</td></tr>
+<tr><td>--color-text</td><td><span class="swatch" style="background:#2E2C27"></span>#2E2C27</td><td><span class="swatch" style="background:#EDE6D8"></span>#EDE6D8</td></tr>
+<tr><td>--color-text-muted</td><td><span class="swatch" style="background:#6F6A5F"></span>#6F6A5F</td><td><span class="swatch" style="background:#9C9384"></span>#9C9384</td></tr>
+<tr><td>--color-text-inverse</td><td><span class="swatch" style="background:#FBF8F0"></span>#FBF8F0</td><td><span class="swatch" style="background:#15130F"></span>#15130F</td></tr>
+<tr><td>--color-border</td><td><span class="swatch" style="background:#DCD3C3"></span>#DCD3C3</td><td><span class="swatch" style="background:#2F2A22"></span>#2F2A22</td></tr>
+<tr><td>--color-border-strong</td><td><span class="swatch" style="background:#8F8471"></span>#8F8471</td><td><span class="swatch" style="background:#807868"></span>#807868</td></tr>
+<tr><td>--color-action</td><td><span class="swatch" style="background:#43554A"></span>#43554A</td><td><span class="swatch" style="background:#9DB4A6"></span>#9DB4A6</td></tr>
+<tr><td>--color-action-hover</td><td><span class="swatch" style="background:#38483E"></span>#38483E</td><td><span class="swatch" style="background:#B0C4B8"></span>#B0C4B8</td></tr>
+<tr><td>--color-action-active</td><td><span class="swatch" style="background:#2F3D34"></span>#2F3D34</td><td><span class="swatch" style="background:#C3D3C9"></span>#C3D3C9</td></tr>
+<tr><td>--color-on-action</td><td><span class="swatch" style="background:#FBF8F0"></span>#FBF8F0</td><td><span class="swatch" style="background:#15130F"></span>#15130F</td></tr>
+<tr><td>--color-focus-ring</td><td><span class="swatch" style="background:#43554A"></span>#43554A</td><td><span class="swatch" style="background:#B0C4B8"></span>#B0C4B8</td></tr>
+<tr><td>--color-danger</td><td><span class="swatch" style="background:#9E3B2C"></span>#9E3B2C</td><td><span class="swatch" style="background:#D27A68"></span>#D27A68</td></tr>
+<tr><td>--color-danger-hover</td><td><span class="swatch" style="background:#87301F"></span>#87301F</td><td><span class="swatch" style="background:#E0917F"></span>#E0917F</td></tr>
+<tr><td>--color-warning</td><td><span class="swatch" style="background:#8A5E20"></span>#8A5E20</td><td><span class="swatch" style="background:#D2A45C"></span>#D2A45C</td></tr>
+<tr><td>--color-success</td><td><span class="swatch" style="background:#4C6747"></span>#4C6747</td><td><span class="swatch" style="background:#9CB894"></span>#9CB894</td></tr>
+<tr><td>--color-selection</td><td><span class="swatch" style="background:#E4E9E0"></span>#E4E9E0</td><td><span class="swatch" style="background:#2E3A32"></span>#2E3A32</td></tr>
+<tr><td>--color-scrim</td><td><span class="swatch" style="background:#2E2C2766"></span>#2E2C2766</td><td><span class="swatch" style="background:#000000A6"></span>#000000A6</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="token-group">
+  <h3>字体 font（3）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--font-heading</td><td>&quot;Songti SC&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif SC&quot;, serif</td><td>&quot;Songti SC&quot;, &quot;Source Han Serif SC&quot;, &quot;Noto Serif SC&quot;, serif</td></tr>
+<tr><td>--font-body</td><td>&quot;PingFang SC&quot;, &quot;Source Han Sans SC&quot;, &quot;Noto Sans SC&quot;, sans-serif</td><td>&quot;PingFang SC&quot;, &quot;Source Han Sans SC&quot;, &quot;Noto Sans SC&quot;, sans-serif</td></tr>
+<tr><td>--font-mono</td><td>&quot;JetBrains Mono&quot;, ui-monospace, Menlo, monospace</td><td>&quot;JetBrains Mono&quot;, ui-monospace, Menlo, monospace</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="token-group">
+  <h3>文字 text / leading / weight（12）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--text-xs</td><td>12px</td><td>12px</td></tr>
+<tr><td>--text-sm</td><td>14px</td><td>14px</td></tr>
+<tr><td>--text-md</td><td>16px</td><td>16px</td></tr>
+<tr><td>--text-lg</td><td>18px</td><td>18px</td></tr>
+<tr><td>--text-xl</td><td>22px</td><td>22px</td></tr>
+<tr><td>--text-2xl</td><td>28px</td><td>28px</td></tr>
+<tr><td>--leading-tight</td><td>1.35</td><td>1.35</td></tr>
+<tr><td>--leading-normal</td><td>1.75</td><td>1.75</td></tr>
+<tr><td>--leading-relaxed</td><td>1.9</td><td>1.9</td></tr>
+<tr><td>--weight-regular</td><td>300</td><td>300</td></tr>
+<tr><td>--weight-medium</td><td>400</td><td>400</td></tr>
+<tr><td>--weight-semibold</td><td>500</td><td>500</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="token-group">
+  <h3>间距 space（8）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--space-2xs</td><td>4px</td><td>4px</td></tr>
+<tr><td>--space-xs</td><td>8px</td><td>8px</td></tr>
+<tr><td>--space-sm</td><td>12px</td><td>12px</td></tr>
+<tr><td>--space-md</td><td>20px</td><td>20px</td></tr>
+<tr><td>--space-lg</td><td>32px</td><td>32px</td></tr>
+<tr><td>--space-xl</td><td>48px</td><td>48px</td></tr>
+<tr><td>--space-2xl</td><td>72px</td><td>72px</td></tr>
+<tr><td>--page-gutter</td><td>32px</td><td>32px</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="token-group">
+  <h3>圆角与边框 radius / border（7）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--radius-sm</td><td>0px</td><td>0px</td></tr>
+<tr><td>--radius-md</td><td>0px</td><td>0px</td></tr>
+<tr><td>--radius-lg</td><td>2px</td><td>2px</td></tr>
+<tr><td>--radius-full</td><td>999px</td><td>999px</td></tr>
+<tr><td>--radius-none</td><td>0px</td><td>0px</td></tr>
+<tr><td>--border-thin</td><td>1px</td><td>1px</td></tr>
+<tr><td>--border-medium</td><td>1px</td><td>1px</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="token-group">
+  <h3>尺寸 size（7）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--size-control-sm</td><td>32px</td><td>32px</td></tr>
+<tr><td>--size-control-md</td><td>40px</td><td>40px</td></tr>
+<tr><td>--size-control-lg</td><td>48px</td><td>48px</td></tr>
+<tr><td>--size-icon-sm</td><td>16px</td><td>16px</td></tr>
+<tr><td>--size-icon-md</td><td>20px</td><td>20px</td></tr>
+<tr><td>--size-icon-lg</td><td>24px</td><td>24px</td></tr>
+<tr><td>--size-touch-min</td><td>44px</td><td>44px</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="token-group">
+  <h3>阴影与动效 elevation / motion（7）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--elevation-sm</td><td>0 1px 2px #2E2C2708</td><td>0 1px 2px #00000066</td></tr>
+<tr><td>--elevation-md</td><td>0 2px 6px #2E2C270A</td><td>0 4px 8px #00000080</td></tr>
+<tr><td>--elevation-lg</td><td>0 4px 12px #2E2C270D</td><td>0 12px 24px #000000A6</td></tr>
+<tr><td>--motion-fast</td><td>220ms</td><td>220ms</td></tr>
+<tr><td>--motion-base</td><td>380ms</td><td>380ms</td></tr>
+<tr><td>--motion-slow</td><td>560ms</td><td>560ms</td></tr>
+<tr><td>--ease</td><td>cubic-bezier(0.22, 0.61, 0.36, 1)</td><td>cubic-bezier(0.22, 0.61, 0.36, 1)</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="token-group">
+  <h3>层级 z-index（6）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--z-dropdown</td><td>100</td><td>100</td></tr>
+<tr><td>--z-sticky</td><td>200</td><td>200</td></tr>
+<tr><td>--z-overlay</td><td>300</td><td>300</td></tr>
+<tr><td>--z-modal</td><td>400</td><td>400</td></tr>
+<tr><td>--z-toast</td><td>500</td><td>500</td></tr>
+<tr><td>--z-tooltip</td><td>600</td><td>600</td></tr>
+    </tbody>
+  </table>
+</div>
+</div>
+<div class="token-panels" data-style-panel="minimal" hidden>
+  <p class="kicker" style="margin-bottom: var(--space-md);">极简主义 Minimal · 共 70 个 token</p>
+<div class="token-group">
+  <h3>颜色 color（19）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--color-bg</td><td><span class="swatch" style="background:#FFFFFF"></span>#FFFFFF</td><td><span class="swatch" style="background:#0A0A0A"></span>#0A0A0A</td></tr>
+<tr><td>--color-surface</td><td><span class="swatch" style="background:#FFFFFF"></span>#FFFFFF</td><td><span class="swatch" style="background:#121212"></span>#121212</td></tr>
+<tr><td>--color-surface-muted</td><td><span class="swatch" style="background:#F5F5F5"></span>#F5F5F5</td><td><span class="swatch" style="background:#1E1E1E"></span>#1E1E1E</td></tr>
+<tr><td>--color-text</td><td><span class="swatch" style="background:#0A0A0A"></span>#0A0A0A</td><td><span class="swatch" style="background:#FAFAFA"></span>#FAFAFA</td></tr>
+<tr><td>--color-text-muted</td><td><span class="swatch" style="background:#666666"></span>#666666</td><td><span class="swatch" style="background:#A3A3A3"></span>#A3A3A3</td></tr>
+<tr><td>--color-text-inverse</td><td><span class="swatch" style="background:#FFFFFF"></span>#FFFFFF</td><td><span class="swatch" style="background:#0A0A0A"></span>#0A0A0A</td></tr>
+<tr><td>--color-border</td><td><span class="swatch" style="background:#E6E6E6"></span>#E6E6E6</td><td><span class="swatch" style="background:#262626"></span>#262626</td></tr>
+<tr><td>--color-border-strong</td><td><span class="swatch" style="background:#0A0A0A"></span>#0A0A0A</td><td><span class="swatch" style="background:#FAFAFA"></span>#FAFAFA</td></tr>
+<tr><td>--color-action</td><td><span class="swatch" style="background:#0A0A0A"></span>#0A0A0A</td><td><span class="swatch" style="background:#FAFAFA"></span>#FAFAFA</td></tr>
+<tr><td>--color-action-hover</td><td><span class="swatch" style="background:#262626"></span>#262626</td><td><span class="swatch" style="background:#E5E5E5"></span>#E5E5E5</td></tr>
+<tr><td>--color-action-active</td><td><span class="swatch" style="background:#404040"></span>#404040</td><td><span class="swatch" style="background:#D4D4D4"></span>#D4D4D4</td></tr>
+<tr><td>--color-on-action</td><td><span class="swatch" style="background:#FFFFFF"></span>#FFFFFF</td><td><span class="swatch" style="background:#0A0A0A"></span>#0A0A0A</td></tr>
+<tr><td>--color-focus-ring</td><td><span class="swatch" style="background:#0A0A0A"></span>#0A0A0A</td><td><span class="swatch" style="background:#FAFAFA"></span>#FAFAFA</td></tr>
+<tr><td>--color-danger</td><td><span class="swatch" style="background:#C81E1E"></span>#C81E1E</td><td><span class="swatch" style="background:#F87171"></span>#F87171</td></tr>
+<tr><td>--color-danger-hover</td><td><span class="swatch" style="background:#A81A1A"></span>#A81A1A</td><td><span class="swatch" style="background:#FCA5A5"></span>#FCA5A5</td></tr>
+<tr><td>--color-warning</td><td><span class="swatch" style="background:#A16207"></span>#A16207</td><td><span class="swatch" style="background:#FBBF24"></span>#FBBF24</td></tr>
+<tr><td>--color-success</td><td><span class="swatch" style="background:#15803D"></span>#15803D</td><td><span class="swatch" style="background:#4ADE80"></span>#4ADE80</td></tr>
+<tr><td>--color-selection</td><td><span class="swatch" style="background:#EDEDED"></span>#EDEDED</td><td><span class="swatch" style="background:#2E2E2E"></span>#2E2E2E</td></tr>
+<tr><td>--color-scrim</td><td><span class="swatch" style="background:#0A0A0A66"></span>#0A0A0A66</td><td><span class="swatch" style="background:#000000A6"></span>#000000A6</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="token-group">
+  <h3>字体 font（3）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--font-heading</td><td>Inter, &quot;Helvetica Neue&quot;, Arial, sans-serif</td><td>Inter, &quot;Helvetica Neue&quot;, Arial, sans-serif</td></tr>
+<tr><td>--font-body</td><td>Inter, &quot;Helvetica Neue&quot;, Arial, sans-serif</td><td>Inter, &quot;Helvetica Neue&quot;, Arial, sans-serif</td></tr>
+<tr><td>--font-mono</td><td>&quot;JetBrains Mono&quot;, ui-monospace, Menlo, monospace</td><td>&quot;JetBrains Mono&quot;, ui-monospace, Menlo, monospace</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="token-group">
+  <h3>文字 text / leading / weight（13）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--text-xs</td><td>12px</td><td>12px</td></tr>
+<tr><td>--text-sm</td><td>14px</td><td>14px</td></tr>
+<tr><td>--text-md</td><td>16px</td><td>16px</td></tr>
+<tr><td>--text-lg</td><td>24px</td><td>24px</td></tr>
+<tr><td>--text-xl</td><td>32px</td><td>32px</td></tr>
+<tr><td>--text-2xl</td><td>48px</td><td>48px</td></tr>
+<tr><td>--leading-tight</td><td>1.15</td><td>1.15</td></tr>
+<tr><td>--leading-snug</td><td>1.3</td><td>1.3</td></tr>
+<tr><td>--leading-normal</td><td>1.55</td><td>1.55</td></tr>
+<tr><td>--leading-relaxed</td><td>1.7</td><td>1.7</td></tr>
+<tr><td>--weight-regular</td><td>400</td><td>400</td></tr>
+<tr><td>--weight-medium</td><td>500</td><td>500</td></tr>
+<tr><td>--weight-semibold</td><td>600</td><td>600</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="token-group">
+  <h3>间距 space（8）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--space-2xs</td><td>4px</td><td>4px</td></tr>
+<tr><td>--space-xs</td><td>8px</td><td>8px</td></tr>
+<tr><td>--space-sm</td><td>12px</td><td>12px</td></tr>
+<tr><td>--space-md</td><td>20px</td><td>20px</td></tr>
+<tr><td>--space-lg</td><td>32px</td><td>32px</td></tr>
+<tr><td>--space-xl</td><td>56px</td><td>56px</td></tr>
+<tr><td>--space-2xl</td><td>88px</td><td>88px</td></tr>
+<tr><td>--page-gutter</td><td>32px</td><td>32px</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="token-group">
+  <h3>圆角与边框 radius / border（7）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--radius-sm</td><td>0px</td><td>0px</td></tr>
+<tr><td>--radius-md</td><td>0px</td><td>0px</td></tr>
+<tr><td>--radius-lg</td><td>0px</td><td>0px</td></tr>
+<tr><td>--radius-full</td><td>999px</td><td>999px</td></tr>
+<tr><td>--radius-none</td><td>0px</td><td>0px</td></tr>
+<tr><td>--border-thin</td><td>1px</td><td>1px</td></tr>
+<tr><td>--border-medium</td><td>2px</td><td>2px</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="token-group">
+  <h3>尺寸 size（7）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--size-control-sm</td><td>32px</td><td>32px</td></tr>
+<tr><td>--size-control-md</td><td>40px</td><td>40px</td></tr>
+<tr><td>--size-control-lg</td><td>48px</td><td>48px</td></tr>
+<tr><td>--size-icon-sm</td><td>16px</td><td>16px</td></tr>
+<tr><td>--size-icon-md</td><td>20px</td><td>20px</td></tr>
+<tr><td>--size-icon-lg</td><td>24px</td><td>24px</td></tr>
+<tr><td>--size-touch-min</td><td>44px</td><td>44px</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="token-group">
+  <h3>阴影与动效 elevation / motion（7）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--elevation-sm</td><td>0 0 0 0 transparent</td><td>0 0 0 0 transparent</td></tr>
+<tr><td>--elevation-md</td><td>0 0 0 0 transparent</td><td>0 0 0 0 transparent</td></tr>
+<tr><td>--elevation-lg</td><td>0 0 0 0 transparent</td><td>0 0 0 0 transparent</td></tr>
+<tr><td>--motion-fast</td><td>120ms</td><td>120ms</td></tr>
+<tr><td>--motion-base</td><td>160ms</td><td>160ms</td></tr>
+<tr><td>--motion-slow</td><td>220ms</td><td>220ms</td></tr>
+<tr><td>--ease</td><td>cubic-bezier(0.4, 0, 0.2, 1)</td><td>cubic-bezier(0.4, 0, 0.2, 1)</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="token-group">
+  <h3>层级 z-index（6）</h3>
+  <table class="token-table">
+    <thead><tr><th>变量</th><th>浅色 :root</th><th>深色 [data-theme="dark"]</th></tr></thead>
+    <tbody>
+<tr><td>--z-dropdown</td><td>100</td><td>100</td></tr>
+<tr><td>--z-sticky</td><td>200</td><td>200</td></tr>
+<tr><td>--z-overlay</td><td>300</td><td>300</td></tr>
+<tr><td>--z-modal</td><td>400</td><td>400</td></tr>
+<tr><td>--z-toast</td><td>500</td><td>500</td></tr>
+<tr><td>--z-tooltip</td><td>600</td><td>600</td></tr>
+    </tbody>
+  </table>
+</div>
+</div>
+    </section>
+
+    <section id="components" aria-labelledby="components-title">
+      <div class="section-head">
+        <p class="kicker">Components</p>
+        <h2 id="components-title">65 个组件 CSS</h2>
+        <p>每个组件一个目录（可含多份 CSS，如 DatePicker 含面板与区间面板）；卡片摘要是 CSS 首行注释，点击可直接查看该组件源码。</p>
+      </div>
+      <div class="comp-grid">
+<a class="comp" href="components/_floating.css">
+  <b>共享基础<span>_floating.css</span></b>
+  <p>浮层公共样式：定位、层级、进场动效。面板的具体外观（边框、底色、内边距）由各组件自己写。</p>
+</a>
+<a class="comp" href="components/Accordion/accordion.css">
+  <b>Accordion<span>accordion.css</span></b>
+  <p>Accordion · 标题行高 48；1px 分隔；箭头随展开旋转</p>
+</a>
+<a class="comp" href="components/Alert/alert.css">
+  <b>Alert<span>alert.css</span></b>
+  <p>Alert · 1px 边 + surface 底 + 左侧 2px 状态竖线；前置 20px 线描图标</p>
+</a>
+<a class="comp" href="components/Anchor/anchor.css">
+  <b>Anchor<span>anchor.css</span></b>
+  <p>Anchor：侧边目录，当前项 action 文字 + 1px 左边线；层级 ≤ 2</p>
+</a>
+<a class="comp" href="components/AutoComplete/autocomplete.css">
+  <b>AutoComplete<span>autocomplete.css</span></b>
+  <p>AutoComplete：输入建议列表</p>
+</a>
+<a class="comp" href="components/Avatar/avatar.css">
+  <b>Avatar<span>avatar.css</span></b>
+  <p>Avatar · 24 / 32 / 40 圆形；无图用姓氏单字；状态圆点 8px + 2px 外圈；组内重叠 8</p>
+</a>
+<a class="comp" href="components/BackTop/backtop.css">
+  <b>BackTop<span>backtop.css</span></b>
+  <p>BackTop：40px 方框按钮 + 上箭头；固定右下 24；透明度进出</p>
+</a>
+<a class="comp" href="components/Badge/badge.css">
+  <b>Badge<span>badge.css</span></b>
+  <p>Badge · 圆点 8px / 计数徽标 16px 高 action 底；偏移 8 不遮挡宿主</p>
+</a>
+<a class="comp" href="components/Banner/banner.css">
+  <b>Banner<span>banner.css</span></b>
+  <p>Banner：页面顶部全宽；16px 状态图标 + 文案 + 操作；内边距 12×20；1px 下边线</p>
+</a>
+<a class="comp" href="components/Breadcrumb/breadcrumb.css">
+  <b>Breadcrumb<span>breadcrumb.css</span></b>
+  <p>Breadcrumb · 12px；分隔符对辅助技术隐藏；当前页 aria-current 不可点</p>
+</a>
+<a class="comp" href="components/Button/button.css">
+  <b>Button<span>button.css</span></b>
+  <p>Button · 主 / 次 / 文字 / 危险四变体；五态 + loading；加载保留原宽</p>
+</a>
+<a class="comp" href="components/Calendar/calendar.css">
+  <b>Calendar<span>calendar.css</span></b>
+  <p>Calendar：月视图 7 列；今天描边、选中 action 填充、事件点 4px</p>
+</a>
+<a class="comp" href="components/Card/card.css">
+  <b>Card<span>card.css</span></b>
+  <p>Card · 1px 边 + 2px 圆角 + surface，不投影；封面 16:9；操作行 1px 上边</p>
+</a>
+<a class="comp" href="components/Carousel/carousel.css">
+  <b>Carousel<span>carousel.css</span></b>
+  <p>Carousel：固定比例容器；指示点 4px，当前 action；箭头 + 暂停</p>
+</a>
+<a class="comp" href="components/Cascader/cascader.css">
+  <b>Cascader<span>cascader.css</span></b>
+  <p>Cascader：分列面板；已选路径可视化</p>
+</a>
+<a class="comp" href="components/Check/check.css">
+  <b>Check<span>check.css</span></b>
+  <p>Checkbox / Radio · 16px 控件 + 8px 间距 + 可点整行；原生 input 即可见控件；五态 + checked + indeterminate</p>
+</a>
+<a class="comp" href="components/DatePicker/date-range.css">
+  <b>DatePicker<span>date-range.css</span></b>
+  <p>DateRangePicker：单输入框（start ~ end）+ 双面板月历（联动翻月、悬停预览）</p>
+</a>
+<a class="comp" href="components/DatePicker/datepicker.css">
+  <b>DatePicker<span>datepicker.css</span></b>
+  <p>DatePicker：手输下划线输入 + 月历面板</p>
+</a>
+<a class="comp" href="components/Descriptions/descriptions.css">
+  <b>Descriptions<span>descriptions.css</span></b>
+  <p>Descriptions · 描述列表：column 多列网格、horizontal/vertical 布局、bordered 表格线、sm 密度</p>
+</a>
+<a class="comp" href="components/Divider/divider.css">
+  <b>Divider<span>divider.css</span></b>
+  <p>Divider · 1px 线；可带 12px 文字；虚线仅用于次要分节；竖直分隔高度随容器、左右 20</p>
+</a>
+<a class="comp" href="components/Drawer/drawer.css">
+  <b>Drawer<span>drawer.css</span></b>
+  <p>Drawer：侧滑 400 宽，2px 圆角侧（非贴边侧）、1px 边</p>
+</a>
+<a class="comp" href="components/Dropdown/dropdown.css">
+  <b>Dropdown<span>dropdown.css</span></b>
+  <p>Dropdown：surface + 1px 边 + 2px 圆角 + elevation-lg，项高 32</p>
+</a>
+<a class="comp" href="components/Empty/empty.css">
+  <b>Empty<span>empty.css</span></b>
+  <p>Empty · 居中最大宽 320；图形 48px；标题宋体 18、说明 14 text-muted</p>
+</a>
+<a class="comp" href="components/Field/field.css">
+  <b>Field<span>field.css</span></b>
+  <p>Field · 标签 + 控件 + 帮助 / 错误 / 计数（Input 与 Textarea 共用）</p>
+</a>
+<a class="comp" href="components/FloatButton/floatbutton.css">
+  <b>FloatButton<span>floatbutton.css</span></b>
+  <p>FloatButton：48px action 底反色图标方按钮；固定右下、BackTop 上方 56</p>
+</a>
+<a class="comp" href="components/Form/form.css">
+  <b>Form<span>form.css</span></b>
+  <p>Form：单列优先；字段间距 20、分组 32；≥768 可两列</p>
+</a>
+<a class="comp" href="components/Grid/grid.css">
+  <b>Grid<span>grid.css</span></b>
+  <p>Space · 间距容器：用 gap 表达间距，不用空 div</p>
+</a>
+<a class="comp" href="components/Icon/icon.css">
+  <b>Icon<span>icon.css</span></b>
+  <p>Icon · 线描图标：16 / 20 / 24，描边 1px（vector-effect 保证不随尺寸变粗）</p>
+</a>
+<a class="comp" href="components/Image/image.css">
+  <b>Image<span>image.css</span></b>
+  <p>Image：固定比例容器防抖动；失败 = 同比例 1px 虚线框 + 「加载失败 · 点击重试」</p>
+</a>
+<a class="comp" href="components/Input/input.css">
+  <b>Input<span>input.css</span></b>
+  <p>Input · 默认下划线形态；容器内可用方框形态；五态 + error + readonly；可带前置图标与后缀</p>
+</a>
+<a class="comp" href="components/InputNumber/input-number.css">
+  <b>InputNumber<span>input-number.css</span></b>
+  <p>InputNumber：输入 + 步进按钮（32px，边界禁用）；数字等宽</p>
+</a>
+<a class="comp" href="components/Kbd/kbd.css">
+  <b>Kbd<span>kbd.css</span></b>
+  <p>Kbd · 键帽：1px 边、0 圆角、等宽 12px</p>
+</a>
+<a class="comp" href="components/Link/link.css">
+  <b>Link<span>link.css</span></b>
+  <p>Link · 正文内 1px 下划线；独立链接 1px 底线 + 箭头</p>
+</a>
+<a class="comp" href="components/List/list.css">
+  <b>List<span>list.css</span></b>
+  <p>List · 行内边距 20 + 1px 分隔；主信息超长省略；行内操作 12px 下划线按钮 ≤2</p>
+</a>
+<a class="comp" href="components/Menu/menu.css">
+  <b>Menu<span>menu.css</span></b>
+  <p>Menu · 就地导航菜单：vertical 220 宽弹出子级、horizontal 顶栏、inline 侧边行内展开</p>
+</a>
+<a class="comp" href="components/Modal/modal.css">
+  <b>Modal<span>modal.css</span></b>
+  <p>Modal：宽 ≤ 480，内边距 32，2px 圆角，surface，无重投影；遮罩 scrim</p>
+</a>
+<a class="comp" href="components/Notification/notification.css">
+  <b>Notification<span>notification.css</span></b>
+  <p>Notification：右上堆叠，宽 ≤ 360，surface + 1px 边 + 2px 圆角 + elevation-lg，内边距 20</p>
+</a>
+<a class="comp" href="components/Pagination/pagination.css">
+  <b>Pagination<span>pagination.css</span></b>
+  <p>Pagination · 文字页码 + 1px 下划线标当前；竖线 16px；跳转输入 48px 等宽</p>
+</a>
+<a class="comp" href="components/Popconfirm/popconfirm.css">
+  <b>Popconfirm<span>popconfirm.css</span></b>
+  <p>Popconfirm：标题 + 说明 + 两按钮，2px 圆角面板，默认焦点在取消</p>
+</a>
+<a class="comp" href="components/Popover/popover.css">
+  <b>Popover<span>popover.css</span></b>
+  <p>Popover：触发器 + 1px 边 + 2px 圆角面板</p>
+</a>
+<a class="comp" href="components/Progress/progress.css">
+  <b>Progress<span>progress.css</span></b>
+  <p>Progress · 线形轨道与填充各 2px、方角；环形 64px 1px 环</p>
+</a>
+<a class="comp" href="components/Rate/rate.css">
+  <b>Rate<span>rate.css</span></b>
+  <p>Rate：5 个线性图形 + 文字结果；选中 action；不能只靠颜色（实心 vs 空心）</p>
+</a>
+<a class="comp" href="components/Result/result.css">
+  <b>Result<span>result.css</span></b>
+  <p>Result · 居中最大宽 480；48px 图形；标题宋体 22、说明 14 muted</p>
+</a>
+<a class="comp" href="components/Search/search.css">
+  <b>Search<span>search.css</span></b>
+  <p>Search：下划线或方框输入 + 线描放大镜 + 清除按钮；空结果行内提示</p>
+</a>
+<a class="comp" href="components/Segmented/segmented.css">
+  <b>Segmented<span>segmented.css</span></b>
+  <p>Segmented：2–5 项同宽，1px 边容器，2px 圆角；选中 action 填充 + on-action</p>
+</a>
+<a class="comp" href="components/Select/select.css">
+  <b>Select<span>select.css</span></b>
+  <p>Select：下划线触发器 + 16px 线描箭头（展开转 180°）；面板 surface + 1px 边 + 2px 圆角、无投影</p>
+</a>
+<a class="comp" href="components/Skeleton/skeleton.css">
+  <b>Skeleton<span>skeleton.css</span></b>
+  <p>Skeleton · 块高 12 / 16，surface-muted，0 圆角；透明度 0.6→1 循环 1.2s</p>
+</a>
+<a class="comp" href="components/Slider/slider.css">
+  <b>Slider<span>slider.css</span></b>
+  <p>Slider：轨道 2px、已选段 action；滑钮 16px 方形；右侧等宽当前值</p>
+</a>
+<a class="comp" href="components/Spinner/spinner.css">
+  <b>Spinner<span>spinner.css</span></b>
+  <p>Spinner · 1px 线框圆环；按钮内 16px，独立 32px；旋转由主题 --spinner-anim 决定</p>
+</a>
+<a class="comp" href="components/Statistic/statistic.css">
+  <b>Statistic<span>statistic.css</span></b>
+  <p>Statistic · 数值 28 等宽；标签 12px muted；趋势带文字</p>
+</a>
+<a class="comp" href="components/Steps/steps.css">
+  <b>Steps<span>steps.css</span></b>
+  <p>Steps · 序号宋体 14、节点 20px 细边圆；完成段 action；连接线 1px</p>
+</a>
+<a class="comp" href="components/Switch/switch.css">
+  <b>Switch<span>switch.css</span></b>
+  <p>Switch · 轨道 + 滑钮，必须有可见标签；位置作为状态第二信号；五态 + checked</p>
+</a>
+<a class="comp" href="components/Table/table.css">
+  <b>Table<span>table.css</span></b>
+  <p>Table：表头 12px 大写；行高 64/48；无斑马纹与竖线；固定列 sticky + 渐隐遮罩</p>
+</a>
+<a class="comp" href="components/Tabs/tabs.css">
+  <b>Tabs<span>tabs.css</span></b>
+  <p>Tabs · 文字页签 + 1px action 底线；未选 text-muted；间距 32；切换只做底线位移 220ms</p>
+</a>
+<a class="comp" href="components/Tag/tag.css">
+  <b>Tag<span>tag.css</span></b>
+  <p>Tag · 描边 / 弱化 / 实心三变体（同屏最多两种）；可勾选、可关闭、可带总数</p>
+</a>
+<a class="comp" href="components/Textarea/textarea.css">
+  <b>Textarea<span>textarea.css</span></b>
+  <p>Textarea · 最小 3 行，仅纵向拉伸，内边距 12；1px 边方框；带计数，超限转错</p>
+</a>
+<a class="comp" href="components/Timeline/timeline.css">
+  <b>Timeline<span>timeline.css</span></b>
+  <p>Timeline · 1px 竖线 + 节点 8px；完成实心 / 进行中空心中点 / 待办空节点</p>
+</a>
+<a class="comp" href="components/TimePicker/timepicker.css">
+  <b>TimePicker<span>timepicker.css</span></b>
+  <p>TimePicker：下划线输入 + 时/分双列面板（2px 圆角、1px 边）</p>
+</a>
+<a class="comp" href="components/Toast/toast.css">
+  <b>Toast<span>toast.css</span></b>
+  <p>Toast：单条轻反馈、4s 消失；surface + 1px 边 + elevation-lg；进入只做透明度</p>
+</a>
+<a class="comp" href="components/Tooltip/tooltip.css">
+  <b>Tooltip<span>tooltip.css</span></b>
+  <p>Tooltip：墨色底 + on-action 字，2px 圆角，内边距 8×12，12px，最大宽 240</p>
+</a>
+<a class="comp" href="components/Transfer/transfer.css">
+  <b>Transfer<span>transfer.css</span></b>
+  <p>Transfer：双栏 + 移动按钮；窄屏改上下</p>
+</a>
+<a class="comp" href="components/Tree/tree.css">
+  <b>Tree<span>tree.css</span></b>
+  <p>Tree：缩进 24/层 + 16px 展开箭头；三态不只靠颜色</p>
+</a>
+<a class="comp" href="components/TreeSelect/treeselect.css">
+  <b>TreeSelect<span>treeselect.css</span></b>
+  <p>TreeSelect：触发器 + 树形面板</p>
+</a>
+<a class="comp" href="components/Typography/typography.css">
+  <b>Typography<span>typography.css</span></b>
+  <p>Typography · 六档字号；标题宋体、正文 300；行宽 45–75 字符</p>
+</a>
+<a class="comp" href="components/Upload/upload.css">
+  <b>Upload<span>upload.css</span></b>
+  <p>Upload：拖拽区 1px 虚线（唯一虚线强调例外）+ 2px 圆角</p>
+</a>
+</div>
+    </section>
+
+    <section aria-labelledby="eco-title">
+      <div class="section-head">
+        <p class="kicker">Ecosystem</p>
+        <h2 id="eco-title">WeUI 生态</h2>
+        <p>本包是三库样式的唯一来源；全部项目的在线站点都可在总览页切换。</p>
+      </div>
+      <div class="eco">
+        <a href="https://wwwjun.github.io/WeUI-skill/"><b>WeUI 生态总览</b><span>规范包、三库文档、核心层与样式包总入口</span><em>总览页 →</em></a>
+        <a href="https://wwwjun.github.io/WeUI-skill/core/"><b>WeUI Core</b><span>框架无关核心层 · 13 模块纯逻辑</span><em>核心层 →</em></a>
+        <a href="https://wwwjun.github.io/WeUI-react/"><b>WeUI React</b><span>React 组件库在线文档</span><em>文档站 →</em></a>
+        <a href="https://wwwjun.github.io/WeUI-vue/"><b>WeUI Vue</b><span>Vue3 组件库在线文档</span><em>文档站 →</em></a>
+        <a href="https://wwwjun.github.io/WeUI-svelte/"><b>WeUI Svelte</b><span>Svelte 5 组件库在线文档</span><em>文档站 →</em></a>
+        <a href="https://github.com/wwwjun/WeUI-skill" rel="noopener"><b>WeUI-skill 仓库</b><span>平台中立设计规范 · GitHub</span><em>GitHub →</em></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>@weui-skill/styles · 0.1.0</span>
+    <a href="https://wwwjun.github.io/WeUI-skill/">生态总览</a>
+    <span class="spacer"></span>
+    <span>样式单一来源 · 改一处同步三库</span>
+  </footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var themeLink = document.getElementById("theme-css");
+    var label = document.getElementById("preview-theme-label");
+    var STYLE_NAMES = { "song-aesthetic": "宋代美学", "minimal": "极简主义" };
+
+    function applyStyle(style) {
+      if (!STYLE_NAMES[style]) style = "song-aesthetic";
+      root.dataset.style = style;
+      themeLink.href = "themes/" + style + ".css";
+      if (label) label.textContent = "themes/" + style + ".css";
+      document.querySelectorAll("[data-style-btn]").forEach(function (btn) {
+        var active = btn.getAttribute("data-style-btn") === style;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      document.querySelectorAll("[data-style-panel]").forEach(function (panel) {
+        panel.hidden = panel.getAttribute("data-style-panel") !== style;
+      });
+      try { localStorage.setItem("weui-site-style", style); } catch (e) {}
+    }
+
+    document.querySelectorAll("[data-style-btn]").forEach(function (btn) {
+      btn.addEventListener("click", function () { applyStyle(btn.getAttribute("data-style-btn")); });
+    });
+
+    document.getElementById("theme-toggle").addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("weui-theme", next); } catch (e) {}
+    });
+
+    applyStyle(root.dataset.style || "song-aesthetic");
+  })();
+</script>
+</body>
+</html>

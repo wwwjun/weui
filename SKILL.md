@@ -23,6 +23,19 @@ description: 平台中立的 UI 规范与多风格主题包。每个风格一个
 
 现有风格：`minimal`（极简主义）、`song-aesthetic`（宋代美学）。
 
+## 在线站点（WeUI 生态）
+
+生态总入口（GitHub Pages，页内顶部可切换全部项目站点）：<https://wwwjun.github.io/WeUI-skill/>
+
+| 项目 | 包名 | 在线站点 |
+|---|---|---|
+| WeUI-skill（规范包） | `weui-skill` | <https://wwwjun.github.io/WeUI-skill/> |
+| WeUI-react | `@weui-skill/react` | <https://wwwjun.github.io/WeUI-react/> |
+| WeUI-vue | `@weui-skill/vue` | <https://wwwjun.github.io/WeUI-vue/> |
+| WeUI-svelte | `@weui-skill/svelte` | <https://wwwjun.github.io/WeUI-svelte/> |
+| WeUI-core | `@weui-skill/core` | <https://wwwjun.github.io/WeUI-skill/core/> |
+| WeUI-styles | `@weui-skill/styles` | <https://wwwjun.github.io/WeUI-skill/styles/> |
+
 ## 使用方式
 
 1. 只读 `styles/<风格>/style.md`，其中已含生成页面所需的全部数值与规则。
