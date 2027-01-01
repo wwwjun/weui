@@ -33,6 +33,20 @@ export type MenuEntry = MenuItemType | MenuGroup | MenuDivider;
 
 export type MenuMode = "vertical" | "horizontal" | "inline";
 
+/** 深度优先找首个可聚焦项 key（跳过 divider / group 自身 / disabled） */
+function firstRovingKey(entries: MenuEntry[]): string | null {
+  for (const entry of entries) {
+    if (isDivider(entry)) continue;
+    if (isGroup(entry)) {
+      const key = firstRovingKey(entry.children);
+      if (key) return key;
+      continue;
+    }
+    if (!entry.disabled) return entry.key;
+  }
+  return null;
+}
+
 export interface MenuProps {
   items: MenuEntry[];
   /** 模式：vertical 垂直导航（子级弹出）/ horizontal 顶部导航（子级下弹）/ inline 侧边导航（子级行内展开），默认 vertical */
@@ -69,6 +83,8 @@ export function Menu({ items, mode = "vertical", selectedKey, defaultSelectedKey
   );
   const [subOpenKey, setSubOpenKey] = useState<string | null>(null);
   const [inlineOpenKeys, setInlineOpenKeys] = useState<string[]>([]);
+  /** roving tabindex 当前停靠项 key：初始为首个非 disabled 项 */
+  const [rovingKey, setRovingKey] = useState<string | null>(() => firstRovingKey(items));
   const subTriggerRefs = useRef(new Map<string, HTMLElement>());
   /** 悬停开合的延迟关闭计时器：从触发器移到面板的间隙内不闪关 */
   const hoverTimer = useRef<number | null>(null);
@@ -77,6 +93,8 @@ export function Menu({ items, mode = "vertical", selectedKey, defaultSelectedKey
   const roving = useRovingFocus({
     itemSelector: ".ax-menu__item",
     orientation: mode === "horizontal" ? "horizontal" : "vertical",
+    // roving tabindex 单停靠点：漫游落点回写 state，渲染时只有当前项 tabIndex=0
+    onMove: (_index, item) => setRovingKey(item.dataset.menuKey ?? null),
   });
 
   // 选中项的全部父级 key：父菜单展示激活样式
@@ -158,6 +176,8 @@ export function Menu({ items, mode = "vertical", selectedKey, defaultSelectedKey
           className={itemCls}
           style={indentStyle}
           disabled={item.disabled}
+          data-menu-key={item.key}
+          tabIndex={item.disabled ? -1 : rovingKey === item.key ? 0 : -1}
           onClick={() => pick(item)}
         >
           {icon}
@@ -178,6 +198,8 @@ export function Menu({ items, mode = "vertical", selectedKey, defaultSelectedKey
         className={itemCls}
         style={indentStyle}
         disabled={item.disabled}
+        data-menu-key={item.key}
+        tabIndex={item.disabled ? -1 : rovingKey === item.key ? 0 : -1}
         ref={
           inlineExpand
             ? undefined

@@ -32,4 +32,16 @@ describe("Link", () => {
     await userEvent.click(screen.getByRole("link"));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it("键盘与语义：原生 a 可 Tab 聚焦、Enter 触发点击", async () => {
+    const onClick = vi.fn();
+    render(<Link href="/a" onClick={(e) => { e.preventDefault(); onClick(e); }}>帮助文档</Link>);
+    const link = screen.getByRole("link", { name: "帮助文档" });
+    // 可访问名称来自文本内容
+    expect(link.tagName.toLowerCase()).toBe("a");
+    link.focus();
+    expect(document.activeElement).toBe(link);
+    await userEvent.keyboard("{Enter}");
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
 });

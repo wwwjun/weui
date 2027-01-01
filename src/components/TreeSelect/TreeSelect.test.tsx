@@ -32,11 +32,15 @@ describe("TreeSelect", () => {
     expect(trigger).toHaveTextContent("范宽");
   });
 
-  it("受控 value：回显路径", () => {
-    render(<TreeSelect data={data} value="guo" />);
+  it("传参正确性：受控 value 回显路径，外部改 value 跟随更新", () => {
+    const { rerender } = render(<TreeSelect data={data} value="guo" />);
     const trigger = screen.getByRole("button");
     expect(trigger).toHaveTextContent("宋代 /");
     expect(trigger).toHaveTextContent("郭熙");
+    // 真正受控：外部改 value，回显跟随（不走内部选中态）
+    rerender(<TreeSelect data={data} value="fan" />);
+    expect(trigger).toHaveTextContent("范宽");
+    expect(trigger).not.toHaveTextContent("郭熙");
   });
 
   it("Esc 关闭面板（浮层通用路径）", async () => {

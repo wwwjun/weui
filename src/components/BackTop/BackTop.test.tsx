@@ -46,8 +46,7 @@ describe("BackTop", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("reduced-motion 下直接跳顶", () => {
-    const matchMedia = vi.spyOn(window, "matchMedia");
+  it("reduced-motion 下直接跳顶", () => {    const matchMedia = vi.spyOn(window, "matchMedia");
     matchMedia.mockImplementation(((query: string) => ({
       matches: query === "(prefers-reduced-motion: reduce)",
       media: query,
@@ -65,5 +64,29 @@ describe("BackTop", () => {
     fireEvent.click(screen.getByRole("button", { name: "回到顶部" }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "auto" });
     matchMedia.mockRestore();
+  });
+
+  it("自定义 target：监听容器滚动而非 window；点击只回滚该容器", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const containerScrollTo = vi.fn();
+    const windowScrollTo = vi.fn();
+    Object.defineProperty(window, "scrollTo", { value: windowScrollTo, configurable: true, writable: true });
+    Object.defineProperty(host, "scrollTo", { value: containerScrollTo, configurable: true, writable: true });
+
+    render(<BackTop target={() => host} />);
+    // 隐藏态 aria-hidden，role 查询排除；用 DOM 查询
+    const button = document.querySelector(".ax-backtop")!;
+    // 容器未滚动：隐藏
+    expect(button.className).toContain("ax-backtop--hidden");
+    // 容器内滚动 > 400 出现（window.scrollY 一直是 0，页面不滚动）
+    Object.defineProperty(host, "scrollTop", { value: 500, configurable: true, writable: true });
+    fireEvent.scroll(host);
+    expect(button.className).not.toContain("ax-backtop--hidden");
+    // 点击回滚该容器，不滚动整个页面
+    fireEvent.click(button);
+    expect(containerScrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
+    expect(windowScrollTo).not.toHaveBeenCalled();
+    host.remove();
   });
 });

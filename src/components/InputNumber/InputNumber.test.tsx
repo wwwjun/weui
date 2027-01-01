@@ -49,4 +49,15 @@ describe("InputNumber", () => {
     await userEvent.keyboard("{ArrowDown}");
     expect(onChange).toHaveBeenLastCalledWith(5);
   });
+
+  it("无障碍：inputmode=decimal、增减按钮命名、aria-invalid 与错误文案关联", () => {
+    render(<InputNumber defaultValue={3} error="数量必须为正整数" />);
+    const input = screen.getByRole("textbox");
+    expect(input).toHaveAttribute("inputmode", "decimal");
+    expect(screen.getByRole("button", { name: "增加" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "减少" })).toBeInTheDocument();
+    // aria-invalid 标记非法态，错误文案以 role=alert 播报
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("alert")).toHaveTextContent("数量必须为正整数");
+  });
 });

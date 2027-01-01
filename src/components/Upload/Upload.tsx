@@ -98,6 +98,7 @@ export function Upload(props: UploadProps) {
             <button
               type="button"
               className="ax-upload__retry"
+              disabled={disabled}
               onClick={() => onRetry(item)}
             >
               重试

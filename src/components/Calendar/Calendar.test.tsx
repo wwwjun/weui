@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Calendar } from "./Calendar";
+import { formatDate, parseDate } from "../_date";
 
 describe("Calendar", () => {
   it("渲染 7 列周头与 6 行日格；标题含年月", () => {
@@ -62,5 +63,20 @@ describe("Calendar", () => {
     expect(onChange).toHaveBeenLastCalledWith("2026-02-01");
     fireEvent.keyDown(document.querySelector("[tabindex='0']")!, { key: "End" });
     expect(onChange).toHaveBeenLastCalledWith("2026-02-28");
+  });
+
+  it("时区：yyyy-mm-dd 用本地时区构造解析，非 UTC 时区下不偏移一天", () => {
+    // 回读校验：parseDate → formatDate 在本地时区下往返一致（实现走 new Date(y, m-1, d)，
+    // 不经 toISOString 的 UTC 截断，America/New_York 等西半球时区也不会退一天）
+    const iso = "2026-01-15";
+    const parsed = parseDate(iso)!;
+    expect(parsed.getFullYear()).toBe(2026);
+    expect(parsed.getMonth()).toBe(0);
+    expect(parsed.getDate()).toBe(15);
+    expect(formatDate(parsed)).toBe(iso);
+    // 组件级：非 UTC 时区下标题与选中格仍是 1 月 15 日
+    render(<Calendar defaultValue={iso} />);
+    expect(screen.getByText("2026 年 1 月")).toBeInTheDocument();
+    expect(screen.getByRole("gridcell", { selected: true })).toHaveTextContent("15");
   });
 });

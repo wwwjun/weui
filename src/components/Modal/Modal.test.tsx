@@ -69,7 +69,7 @@ describe("Modal", () => {
     render(<Demo onCancel={onCancel} onOk={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: "打开" }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    // 焦点锁定：打开后焦点在面板内
+    // 焦点移入面板（首个可聚焦元素或面板本身），不停留在背景页面
     const dialog = screen.getByRole("dialog");
     expect(dialog.contains(document.activeElement)).toBe(true);
     await userEvent.keyboard("{Escape}");
@@ -77,6 +77,36 @@ describe("Modal", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     // 焦点回原位
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "打开" }));
+  });
+
+  it("焦点陷阱：Tab 在面板内首尾循环；焦点移到背景被拉回，不逃出面板", async () => {
+    render(
+      <Modal open title="陷阱" footer={
+        <>
+          <button type="button">甲</button>
+          <button type="button">乙</button>
+        </>
+      }>
+        内容
+      </Modal>,
+    );
+    const dialog = screen.getByRole("dialog");
+    // 打开后焦点已移入面板
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    // 焦点移到背景元素：focusin 拉回面板内
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    outside.focus();
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    // Shift+Tab 从面板首个可聚焦元素循环回最后一个
+    const buttons = [...dialog.querySelectorAll("button")];
+    buttons[0]!.focus();
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(document.activeElement).toBe(buttons[buttons.length - 1]);
+    // Tab 从最后一个循环回第一个
+    await userEvent.tab();
+    expect(document.activeElement).toBe(buttons[0]);
+    outside.remove();
   });
 
   it("遮罩点击关闭", async () => {

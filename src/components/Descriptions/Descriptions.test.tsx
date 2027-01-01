@@ -23,13 +23,13 @@ describe("Descriptions", () => {
     expect(screen.getByText("范宽")).toHaveClass("ax-descriptions__value");
   });
 
-  it("column 默认 3，可通过 style 变量下传", () => {
+  it("列数与换行：column 默认 3，可通过 style 变量下传", () => {
     const { container } = render(<Descriptions items={items} />);
     const list = container.querySelector(".ax-descriptions__list") as HTMLElement;
     expect(list.style.getPropertyValue("--desc-cols")).toBe("3");
   });
 
-  it("column 自定义并影响 span 截断", () => {
+  it("列数与换行：column=1/2/4 生效，span 放不下时正确换行", () => {
     const { container } = render(
       <Descriptions column={2} items={[...items, { key: "4", label: "题跋", value: "乾隆", span: 5 }]} />,
     );
