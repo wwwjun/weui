@@ -103,3 +103,31 @@ describe("CheckGroup", () => {
     expect(document.getElementById(labelledBy!)).toHaveTextContent("复杂名称");
   });
 });
+
+describe("Checkbox 禁用与键盘", () => {
+  it("disabled：原生 disabled，点击/空格无效，不可聚焦", async () => {
+    const { emitted } = render(Checkbox, { attrs: { disabled: true }, slots: { default: "停用项" } });
+    const input = screen.getByRole("checkbox");
+    expect(input).toBeDisabled();
+    await userEvent.click(input);
+    expect(input).not.toBeChecked();
+    await userEvent.keyboard(" ");
+    expect(input).not.toBeChecked();
+    expect(emitted()["update:modelValue"]).toBeUndefined();
+    input.focus();
+    expect(document.activeElement).not.toBe(input);
+  });
+
+  it("键盘：Tab 聚焦，空格键切换；焦点环可见（原生 input 不设 display:none）", async () => {
+    render(Checkbox, { attrs: { "aria-label": "开关项" } });
+    const input = screen.getByRole("checkbox");
+    // 原生 input 不被隐藏（display:none 的 input 无法聚焦）
+    expect(getComputedStyle(input).display).not.toBe("none");
+    await userEvent.tab();
+    expect(document.activeElement).toBe(input);
+    await userEvent.keyboard(" ");
+    expect(input).toBeChecked();
+    await userEvent.keyboard(" ");
+    expect(input).not.toBeChecked();
+  });
+});

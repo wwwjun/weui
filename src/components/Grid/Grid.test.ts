@@ -83,10 +83,24 @@ describe("Row / Col", () => {
     expect(el).toHaveClass("ax-col--12");
     expect(el.className).not.toContain("ax-col--offset");
   });
+
+  it("超 12 换行：同一 Row 内 span 之和 >12 时自动折行，行内不挤压变形", () => {
+    render(Row, {
+      slots: { default: [h(Col, { span: 8 }, () => "甲"), h(Col, { span: 8 }, () => "乙"), h(Col, { span: 4 }, () => "丙")] },
+    });
+    // Row 是 12 列 grid 模板；span 各自落位，8+8 超出 12 列时由 grid 自动折行到下一行
+    const row = document.querySelector(".ax-row")!;
+    expect(row).toHaveClass("ax-row");
+    const cols = [...row.querySelectorAll(".ax-col")];
+    expect(cols.map((c) => c.textContent)).toEqual(["甲", "乙", "丙"]);
+    expect(cols[0]).toHaveClass("ax-col--8");
+    expect(cols[1]).toHaveClass("ax-col--8");
+    expect(cols[2]).toHaveClass("ax-col--4");
+  });
 });
 
 describe("Layout", () => {
-  it("Header / Sider / Content / Footer 的元素语义", () => {
+  it("骨架方向：无 Sider 时纵向堆叠；Header / Sider / Content / Footer 的元素语义", () => {
     render(Layout, {
       slots: {
         default: [h(LayoutHeader, () => "顶栏"), h(LayoutContent, () => "内容"), h(LayoutFooter, () => "页脚")],

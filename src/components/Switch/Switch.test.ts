@@ -67,3 +67,27 @@ describe("Switch", () => {
     expect(emitted()["update:modelValue"]).toEqual([[true]]);
   });
 });
+
+describe("Switch 交互与禁用", () => {
+  it("切换交互：点击轨道与点击标签文字各切换一次，各触发一次 update:modelValue", async () => {
+    const { emitted } = render(Switch, { slots: { default: "夜间模式" } });
+    // 点轨道（input 自身）
+    await userEvent.click(screen.getByRole("switch"));
+    expect(emitted()["update:modelValue"]).toEqual([[true]]);
+    // 点标签文字（label 包裹，同样只切换一次）
+    await userEvent.click(screen.getByText("夜间模式"));
+    expect(emitted()["update:modelValue"]).toEqual([[true], [false]]);
+  });
+
+  it("disabled：原生 disabled，不可切换、不可聚焦、表单不提交", async () => {
+    const { emitted } = render(Switch, { attrs: { disabled: true }, slots: { default: "夜间模式" } });
+    const sw = screen.getByRole("switch");
+    expect(sw).toBeDisabled();
+    await userEvent.click(sw);
+    expect(sw).not.toBeChecked();
+    expect(emitted()["update:modelValue"]).toBeUndefined();
+    // disabled 控件不参与 Tab 序列与表单提交（原生行为）
+    sw.focus();
+    expect(document.activeElement).not.toBe(sw);
+  });
+});

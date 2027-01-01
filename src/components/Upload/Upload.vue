@@ -127,7 +127,7 @@ function handleDrop(event: DragEvent) {
         <span v-else-if="item.status === 'error'" class="ax-upload__state ax-upload__state--error">
           <Icon name="warning" size="sm" aria-hidden="true" />
           {{ item.reason ?? "上传失败" }}
-          <button type="button" class="ax-upload__retry" @click="emit('retry', item)">重试</button>
+          <button type="button" class="ax-upload__retry" :disabled="props.disabled" @click="emit('retry', item)">重试</button>
         </span>
         <span v-else class="ax-upload__state">上传中…</span>
       </li>

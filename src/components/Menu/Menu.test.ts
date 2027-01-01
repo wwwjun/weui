@@ -105,3 +105,33 @@ describe("Menu", () => {
     expect(screen.getByRole("menu")).toHaveAttribute("aria-orientation", "horizontal");
   });
 });
+
+describe("Menu 键盘", () => {
+  it("键盘：上下键在可见项间移动（跳过 disabled）、roving tabindex 单停靠点、Enter/Space 激活", async () => {
+    const onSelect = vi.fn();
+    const flat: MenuEntry[] = [
+      { key: "a", label: "第一" },
+      { key: "b", label: "禁用", disabled: true },
+      { key: "c", label: "第三" },
+    ];
+    render(Menu, { props: { items: flat, onSelect } });
+    const first = screen.getByRole("menuitem", { name: "第一" });
+    const third = screen.getByRole("menuitem", { name: "第三" });
+    // roving tabindex：初始只有第一项可 Tab
+    expect(first).toHaveAttribute("tabindex", "0");
+    expect(third).toHaveAttribute("tabindex", "-1");
+    first.focus();
+    // ↓ 跳过 disabled 到「第三」
+    await fireEvent.keyDown(screen.getByRole("menu"), { key: "ArrowDown" });
+    await nextTick();
+    expect(document.activeElement).toBe(third);
+    expect(third).toHaveAttribute("tabindex", "0");
+    expect(first).toHaveAttribute("tabindex", "-1");
+    // Enter 激活
+    await userEvent.keyboard("{Enter}");
+    expect(onSelect).toHaveBeenLastCalledWith("c");
+    // Space 激活
+    await userEvent.keyboard(" ");
+    expect(onSelect).toHaveBeenLastCalledWith("c");
+  });
+});

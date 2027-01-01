@@ -56,6 +56,20 @@ function isDivider(entry: MenuEntry): entry is MenuDivider {
   return (entry as MenuDivider).type === "divider";
 }
 
+/** 深度优先找首个可聚焦项 key（跳过 divider / group 自身 / disabled） */
+function firstRovingKey(entries: MenuEntry[]): string | null {
+  for (const entry of entries) {
+    if (isDivider(entry)) continue;
+    if (isGroup(entry)) {
+      const key = firstRovingKey(entry.children);
+      if (key) return key;
+      continue;
+    }
+    if (!entry.disabled) return entry.key;
+  }
+  return null;
+}
+
 export const Menu = defineComponent({
   name: "Menu",
   props: {
@@ -81,6 +95,8 @@ export const Menu = defineComponent({
 
     const subOpenKey = ref<string | null>(null);
     const inlineOpenKeys = ref<string[]>([]);
+    /** roving tabindex 当前停靠项 key：初始为首个非 disabled 项 */
+    const rovingKey = ref<string | null>(firstRovingKey(props.items));
     const subTriggerRefs = new Map<string, HTMLElement>();
     const anchorRef = ref<HTMLElement | null>(null);
     const panelRef = ref<HTMLElement | null>(null);
@@ -110,6 +126,10 @@ export const Menu = defineComponent({
     const roving = useRovingFocus({
       itemSelector: ".ax-menu__item",
       orientation: props.mode === "horizontal" ? "horizontal" : "vertical",
+      // roving tabindex 单停靠点：漫游落点回写 state，渲染时只有当前项 tabIndex=0
+      onMove: (_index, item) => {
+        rovingKey.value = (item as HTMLElement).dataset.menuKey ?? null;
+      },
     });
 
     // 选中项的全部父级 key：父菜单展示激活样式
@@ -141,8 +161,6 @@ export const Menu = defineComponent({
     };
 
     const openSub = (key: string, byClick = false) => {
-      // eslint-disable-next-line no-console
-      console.log("[menu debug] openSub:", key, "mode:", props.mode);
       clearHoverTimer();
       openedByClick = byClick;
       subOpenKey.value = key;
@@ -200,6 +218,8 @@ export const Menu = defineComponent({
             class: itemCls,
             style: indentStyle,
             disabled: item.disabled,
+            "data-menu-key": item.key,
+            tabindex: item.disabled ? -1 : rovingKey.value === item.key ? 0 : -1,
             onClick: () => pick(item),
           },
           [icon, h("span", { class: "ax-menu__label" }, item.label)],
@@ -220,6 +240,8 @@ export const Menu = defineComponent({
           class: itemCls,
           style: indentStyle,
           disabled: item.disabled,
+          "data-menu-key": item.key,
+          tabindex: item.disabled ? -1 : rovingKey.value === item.key ? 0 : -1,
           ref: inlineExpand
             ? undefined
             : (node: unknown) => {

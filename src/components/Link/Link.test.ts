@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/vue";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import Link from "./Link.vue";
 
 describe("Link", () => {
@@ -49,5 +50,17 @@ describe("Link", () => {
     const link = screen.getByRole("link", { name: "内部" });
     expect(link).not.toHaveAttribute("target");
     expect(link).not.toHaveAttribute("rel");
+  });
+
+  it("键盘与语义：原生 a 可 Tab 聚焦、Enter 触发点击", async () => {
+    const onClick = vi.fn();
+    render(Link, { attrs: { href: "#a", onClick }, slots: { default: "帮助文档" } });
+    const link = screen.getByRole("link", { name: "帮助文档" });
+    // 可访问名称来自文本内容
+    expect(link.tagName.toLowerCase()).toBe("a");
+    link.focus();
+    expect(document.activeElement).toBe(link);
+    await userEvent.keyboard("{Enter}");
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

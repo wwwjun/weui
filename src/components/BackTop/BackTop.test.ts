@@ -71,4 +71,28 @@ describe("BackTop", () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "auto" });
     matchMedia.mockRestore();
   });
+
+  it("自定义 target：监听容器滚动而非 window；点击只回滚该容器", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const containerScrollTo = vi.fn();
+    const windowScrollTo = vi.fn();
+    Object.defineProperty(window, "scrollTo", { value: windowScrollTo, configurable: true, writable: true });
+    Object.defineProperty(host, "scrollTo", { value: containerScrollTo, configurable: true, writable: true });
+
+    render(BackTop, { props: { target: () => host } });
+    await nextTick();
+    // 隐藏态 aria-hidden，role 查询排除；用 DOM 查询
+    const button = document.querySelector(".ax-backtop")!;
+    expect(button.className).toContain("ax-backtop--hidden");
+    // 容器内滚动 > 400 出现（window.scrollY 一直是 0，页面不滚动）
+    Object.defineProperty(host, "scrollTop", { value: 500, configurable: true, writable: true });
+    await fireEvent.scroll(host);
+    expect(button.className).not.toContain("ax-backtop--hidden");
+    // 点击回滚该容器，不滚动整个页面
+    await fireEvent.click(button);
+    expect(containerScrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
+    expect(windowScrollTo).not.toHaveBeenCalled();
+    host.remove();
+  });
 });

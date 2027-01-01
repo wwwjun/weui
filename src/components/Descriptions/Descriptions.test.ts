@@ -10,7 +10,7 @@ const items = [
 ];
 
 describe("Descriptions", () => {
-  it("语义 dl/dt/dd；默认 3 列，--desc-cols 下发", () => {
+  it("列数与换行：语义 dl/dt/dd，默认 3 列，--desc-cols 下发", () => {
     render(Descriptions, { props: { items } });
     expect(document.querySelectorAll("dl.ax-descriptions__cell")).toHaveLength(4);
     expect(document.querySelector("dt.ax-descriptions__label")).toHaveTextContent("作者");
@@ -19,7 +19,7 @@ describe("Descriptions", () => {
     expect(list.style.getPropertyValue("--desc-cols")).toBe("3");
   });
 
-  it("span 跨列以内联样式下发且截断到 column", () => {
+  it("列数与换行：column=1/2/4 生效，span 跨列以内联样式下发且截断到 column", () => {
     render(Descriptions, { props: { items: [{ key: "1", label: "甲", value: "乙", span: 9 }] } });
     const cell = document.querySelector("dl.ax-descriptions__cell") as HTMLElement;
     expect(cell.style.getPropertyValue("--desc-span")).toBe("3");

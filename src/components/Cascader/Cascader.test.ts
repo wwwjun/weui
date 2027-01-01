@@ -22,7 +22,7 @@ function fireEventKey(el: HTMLElement, key: string) {
 }
 
 describe("Cascader", () => {
-  it("点开面板第一列 → 逐级展开分列；叶子确认回填路径", async () => {
+  it("逐列展开：点开面板第一列 → 逐级展开分列；同级替换后续列；叶子确认回填路径", async () => {
     const onChange = vi.fn();
     render(Cascader, { props: { options, onChange } });
     const trigger = screen.getByRole("button", { name: /请选择/ });
@@ -37,6 +37,12 @@ describe("Cascader", () => {
     expect(trigger).toHaveTextContent("宋代 / 北宋 /");
     expect(trigger).toHaveTextContent("范宽");
     expect(trigger).toHaveAttribute("aria-expanded", "false");
+    // 同级点另一项（叶子）替换后续列并直接提交
+    await userEvent.click(trigger);
+    await userEvent.click(screen.getByRole("treeitem", { name: /宋代/ }));
+    await userEvent.click(screen.getByRole("treeitem", { name: /元代/ }));
+    expect(onChange).toHaveBeenLastCalledWith("yuan", ["元代"]);
+    expect(screen.queryByRole("treeitem", { name: /北宋/ })).toBeNull();
   });
 
   it("受控回显：已选路径可视化，其余 text-muted", () => {

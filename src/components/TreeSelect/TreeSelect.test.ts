@@ -1,4 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import TreeSelect from "./TreeSelect.vue";
@@ -32,11 +33,25 @@ describe("TreeSelect", () => {
     expect(trigger).toHaveTextContent("范宽");
   });
 
-  it("受控 value：回显路径", () => {
-    render(TreeSelect, { props: { data, value: "guo" } });
+  it("传参正确性：受控 value 回显路径，外部改 value 跟随更新", async () => {
+    // 真正受控：父组件外部改 value，回显跟随（不走内部选中态）
+    let setOuter!: (x: string) => void;
+    const Parent = defineComponent({
+      setup() {
+        const v = ref<string | undefined>("guo");
+        setOuter = (x: string) => (v.value = x);
+        return () => h(TreeSelect, { data, value: v.value, "onUpdate:value": (x: string) => (v.value = x) });
+      },
+    });
+    render(Parent);
     const trigger = screen.getByRole("button");
     expect(trigger).toHaveTextContent("宋代 /");
     expect(trigger).toHaveTextContent("郭熙");
+    // 外部把 value 改成 fan
+    setOuter("fan");
+    await nextTick();
+    expect(trigger).toHaveTextContent("范宽");
+    expect(trigger).not.toHaveTextContent("郭熙");
   });
 
   it("Esc 关闭面板（浮层通用路径）", async () => {

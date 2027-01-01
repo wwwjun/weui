@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { defineComponent, h, ref, nextTick } from "vue";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import Input from "./Input.vue";
 
 /** 带 v-model 的包装组件，用于验证受控用法 */
@@ -133,5 +133,71 @@ describe("Input", () => {
     await nextTick();
     // defineModel 按框架语义乐观更新显示（父级不回写时本地值跟随）
     expect(input.value).toBe("宋代");
+  });
+});
+
+describe("Input 禁用只读与表单语义", () => {
+  it("disabled / readOnly：disabled 不可聚焦不提交；readOnly 可聚焦可选中、值仍提交", async () => {
+    // disabled：不可聚焦、不进入 FormData
+    const formA = document.createElement("form");
+    document.body.appendChild(formA);
+    const dis = render(Input, { attrs: { disabled: true, name: "禁用域", "aria-label": "禁用框" } });
+    const disInput = screen.getByLabelText("禁用框") as HTMLInputElement;
+    expect(disInput).toBeDisabled();
+    disInput.focus();
+    expect(document.activeElement).not.toBe(disInput);
+    formA.appendChild(disInput);
+    expect(new FormData(formA).get("禁用域")).toBeNull();
+    dis.unmount();
+    // readOnly：可聚焦可选中复制，值仍进入 FormData
+    const formB = document.createElement("form");
+    document.body.appendChild(formB);
+    const ro = render(Input, {
+      attrs: { readonly: true, name: "签名", "aria-label": "只读框" },
+      props: { modelValue: "只读值" },
+    });
+    const roInput = screen.getByLabelText("只读框") as HTMLInputElement;
+    expect(roInput).toHaveAttribute("readonly");
+    roInput.focus();
+    expect(document.activeElement).toBe(roInput);
+    roInput.select();
+    expect(roInput.selectionStart).toBe(0);
+    await userEvent.type(roInput, "x");
+    expect(roInput.value).toBe("只读值");
+    formB.appendChild(roInput);
+    expect(new FormData(formB).get("签名")).toBe("只读值");
+    ro.unmount();
+    formA.remove();
+    formB.remove();
+  });
+
+  it("表单行为：name 时进入 FormData；Enter 提交表单", async () => {
+    const onSubmit = vi.fn((e: Event) => e.preventDefault());
+    const FormHost = defineComponent({
+      setup() {
+        const val = ref("默认题名");
+        return () =>
+          h("form", { onSubmit }, [
+            h(Input, {
+              modelValue: val.value,
+              "onUpdate:modelValue": (v: string | undefined) => (val.value = v ?? ""),
+              name: "题名",
+              "aria-label": "表单框",
+            }),
+          ]);
+      },
+    });
+    const { container } = render(FormHost);
+    const form = container.querySelector("form")!;
+    const input = screen.getByLabelText("表单框") as HTMLInputElement;
+    // name 进入 FormData
+    expect(new FormData(form).get("题名")).toBe("默认题名");
+    // 输入同步到绑定值，FormData 跟随
+    await userEvent.clear(input);
+    await userEvent.type(input, "新题名");
+    expect(new FormData(form).get("题名")).toBe("新题名");
+    // Enter 提交表单
+    await userEvent.type(input, "{Enter}");
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 });
