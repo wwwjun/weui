@@ -4,7 +4,7 @@
 > 一次提交完成一条完整变更链（`core → styles → 三库 → skill`），一次 CI 校验、一次部署。
 
 **在线站点（GitHub Pages）**：<https://wwwjun.github.io/weui/>
-（总览页可页内切换 React / Vue / Svelte / Core / Styles，另含极简 `/minimal/` · 宋代美学 `/song-aesthetic/` 两套风格包预览）
+（顶栏「站点」下拉直达 React / Vue / Svelte / Core / Styles，另含极简 `/minimal/` · 宋代美学 `/song-aesthetic/` 两套风格包预览）
 
 ## 包一览
 
@@ -80,7 +80,6 @@ cd site/dist && python3 -m http.server 8000    # http://localhost:8000/
 ```
 
 - 线上：推送 `main` 后由 `.github/workflows/pages.yml` 执行 `npm run site`（`SITE_BASE=/weui/`）并部署到 GitHub Pages（`https://wwwjun.github.io/weui/`）；总览页与子站使用相对链接，无需分别配置。
-- 各子站不再单独维护 Pages / `gh-pages` 分支；旧 URL 仅作历史入口保留在旧仓库。
 
 ## 版本与发布
 
@@ -88,9 +87,9 @@ cd site/dist && python3 -m http.server 8000    # http://localhost:8000/
 - 五个代码包（`@weui-skill/core`、`@weui-skill/styles`、`@weui-skill/react`、`@weui-skill/vue`、`@weui-skill/svelte`）在 `.changeset/config.json` 的 `fixed` 组内，版本始终一致；`weui-skill` 独立演进。
 - 发版：`npm run version`（消费 changeset、更新版本与内部依赖范围）→ `npm run release`（构建后 `changeset publish`）。也可在 GitHub Actions 手动触发 `Release` 工作流（需配置 `NPM_TOKEN` secret）。
 
-## 历史
+## 参考
 
-本仓库由原 6 个独立仓库合并而来：`WeUI-core` / `WeUI-styles` / `WeUI-react` / `WeUI-vue` / `WeUI-svelte` / `WeUI-skill`，各自的提交历史已分别保留在 `packages/<name>` 下。迁移前的旧仓库保留原状作为备份，确认无误后可归档。
+- 组件清单与 API 组织参考 [Ant Design](https://ant.design)；组件取值、命名与主题体系以本仓库规范（`packages/skill`）为准。
 
 ## 许可
 

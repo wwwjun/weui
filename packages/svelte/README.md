@@ -6,7 +6,7 @@
 ## 在线文档
 
 - **在线地址（GitHub Pages）**：https://wwwjun.github.io/weui/svelte/ （推送 main 后由仓库根 `.github/workflows/pages.yml` 统一构建部署，也可手动触发）
-- **WeUI 生态总览**：https://wwwjun.github.io/weui/ （与 React / Vue / Core / Styles / Skill 一页切换）
+- **WeUI 生态总览**：https://wwwjun.github.io/weui/ （顶栏「站点」下拉直达各子站）
 
 文档站源码在 `docs/`（Vite 独立应用）：`npm run docs -w @weui-skill/svelte` 本地开发（http://localhost:5173），`npm run docs:build -w @weui-skill/svelte` 构建到 `packages/svelte/docs/dist/`；`npm run site`（仓库根）会把本包文档以 `/weui/svelte/` 为 base 聚合进 `site/dist/`。演示直接引用 `src/` 组件源码实时渲染。
 
@@ -132,10 +132,10 @@ npm run check -w @weui-skill/svelte      # 一键全查：verify → typecheck �
 
 ## 文档站
 
-`docs/` 是与 React 版同构的在线文档（hash 路由 SPA，Svelte 5 实现）：介绍、快速上手、主题定制、组件总览与全部 66 个组件的实时演示 + API 参考。演示与源码全部对齐 Svelte 版 API（snippet 注入、`onclose` 等差异处以 Svelte 版为准）。
+`docs/` 是与 React 版同构的在线文档（hash 路由 SPA，Svelte 5 实现）：介绍、快速上手、主题定制、组件总览与全部 66 个组件的实时演示与 API 表。演示与源码全部对齐 Svelte 版 API（snippet 注入、`onclose` 等差异处以 Svelte 版为准）；组件清单与 API 组织参考 [Ant Design](https://ant.design)。
 
 ## 尚未实现
 
 - 发布到 npm。
 
-规范与设计决策、Svelte 迁移约定（`{@render}` 语法、snippet 判空、受控 value 同步等 16 条）的完整交接记录见 [PROGRESS.md](PROGRESS.md)。
+规范与设计决策、Svelte 实现约定详见 [PROGRESS.md](PROGRESS.md)。

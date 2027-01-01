@@ -7,10 +7,10 @@
 
 ## 在线文档
 
-组件库配套文档站（antd 风格：介绍 / 快速上手 / 主题定制 / 组件总览 / 每个组件的实时示例与 API 表），与 React 版同构移植：
+组件库配套文档站（介绍 / 快速上手 / 主题定制 / 组件总览 / 每个组件的实时示例与 API 表），与 React 版同构移植；组件清单与 API 组织参考 [Ant Design](https://ant.design)：
 
 - **在线地址（GitHub Pages）**：https://wwwjun.github.io/weui/vue/ （推送 main 后由仓库根 `.github/workflows/pages.yml` 统一构建部署，也可手动触发）
-- **WeUI 生态总览**：https://wwwjun.github.io/weui/ （与 React / Svelte / Core / Styles / Skill 一页切换）
+- **WeUI 生态总览**：https://wwwjun.github.io/weui/ （顶栏「站点」下拉直达各子站）
 
 ```bash
 npm run docs -w @weui-skill/vue        # 本地开发（http://localhost:5173）

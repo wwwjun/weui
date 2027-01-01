@@ -4,7 +4,7 @@ export function HomePage() {
   return (
     <>
       <div className="doc-hero">
-        <h1>Ant Design 的组件清单 · 宋代美学的气质</h1>
+        <h1>WeUI React · 宋代美学组件库</h1>
         <p className="doc-lead">
           WeUI React 是一套按「浓度的语义 token」落地的 React 组件库：<strong>68 个导出组件</strong>，
           完整覆盖 WeUI-skill 规范包定义的 58 类组件契约。样式只引用语义 token，
@@ -62,11 +62,15 @@ export function HomePage() {
         每个组件在实现时都对照规范包的 a11y 验收清单编写键盘交互与 ARIA 语义：
         Tabs / Accordion 的 roving tabindex 漫游、Modal / Drawer 的焦点锁与滚动锁、
         Popover / Dropdown 的 Esc 与点击外部关闭、统计数值的趋势强制带「上升 / 下降」文字等，
-        并且 396 个单元测试全部通过（见仓库 <code>PROGRESS.md</code>）。
+        并且 396 个单元测试全部通过。
       </p>
       <Alert variant="info" title="适用场景">
         内容型中后台、展览展示与阅读类界面。若你需要高信息密度的仪表盘，本库的克制取值同样适用，但复杂图表请自行补充。
       </Alert>
+
+      <p style={{ margin: "var(--space-lg) 0 0", fontSize: "var(--text-sm)", color: "var(--color-text-muted)" }}>
+        组件清单与 API 组织参考 <a href="https://ant.design" target="_blank" rel="noreferrer">Ant Design</a>。
+      </p>
     </>
   );
 }
