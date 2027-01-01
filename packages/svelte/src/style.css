@@ -1,0 +1,5 @@
+/*
+ * @weui-skill/svelte 样式入口（转出口，保持与 @weui-skill/react 相同的公共 API）。
+ * 实际样式登记在 ./styles/style.css；构建产物里本文件位于 dist/src/style.css。
+ */
+@import "./styles/style.css";
