@@ -1,0 +1,122 @@
+/* Card · 1px 边 + 2px 圆角 + surface，不投影；封面 16:9；操作行 1px 上边 */
+.ax-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+/* 封面：顶部 16:9 通栏 */
+.ax-card__cover {
+  aspect-ratio: var(--card-cover-ratio);
+  background: var(--color-surface-muted);
+  flex-shrink: 0;
+}
+
+.ax-card__cover > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 主体：内边距 20 / 32 / 48 三档 */
+/* 主体：标题与正文间距 12 */
+.ax-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--card-pad-md);
+  flex: 1 1 auto;
+}
+
+.ax-card__body--sm {
+  padding: var(--card-pad-sm);
+}
+
+.ax-card__body--lg {
+  padding: var(--card-pad-lg);
+}
+
+/* 标题行：标题 + extra 两端对齐；仅标题时退化为普通块 */
+.ax-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.ax-card__extra {
+  flex: 0 0 auto;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.ax-card__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+}
+
+/* 正文：14 / 400，行高 1.75 */
+.ax-card__text {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-normal);
+}
+
+/* 操作行：1px 上边 + 12px 文字按钮（悬停转 action），最多 3 个；上下 12 与正文留白对称 */
+.ax-card__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--card-action-gap);
+  padding: var(--space-sm) var(--card-pad-md);
+  border-top: var(--border-thin) solid var(--color-border);
+  font-size: var(--text-xs);
+  flex-shrink: 0;
+}
+
+/* between：两端对齐（首尾贴边） */
+.ax-card__actions--between {
+  justify-content: space-between;
+}
+
+/* equal：均分 + 1px 竖线分隔，项内自撑高度 */
+.ax-card__actions--equal {
+  gap: 0;
+  padding: 0;
+  align-items: stretch;
+}
+
+.ax-card__actions--equal > span {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-sm) 0;
+}
+
+.ax-card__actions--equal > span + span {
+  border-left: var(--border-thin) solid var(--color-border);
+}
+
+/* 整卡可点：悬停描边加深作为第二信号，并提供焦点环 */
+.ax-card--clickable {
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease);
+}
+
+.ax-card--clickable:hover {
+  border-color: var(--color-border-strong);
+}
+
+.ax-card--clickable:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

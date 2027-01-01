@@ -1,0 +1,1522 @@
+{
+  "$description": "P0 冒烟 S3 组件专项契约表（源自 UI组件库P0冒烟测试集.md §4.4），供三库测试覆盖扫描",
+  "components": [
+    {
+      "component": "Icon",
+      "code": "C-ICO",
+      "group": "A",
+      "cases": [
+        {
+          "id": "C-ICO-01",
+          "checkpoint": "穷举全部图标名渲染",
+          "expected": "每个 `name` 都产出合法 `<svg>` 且路径非空，无控制台告警"
+        },
+        {
+          "id": "C-ICO-04",
+          "checkpoint": "无障碍默认",
+          "expected": "无 `aria-label` 时 `aria-hidden=\"true\"` 且无 role；传 `aria-label` / `aria-labelledby` 时 role 为 `img` 且有名称"
+        }
+      ]
+    },
+    {
+      "component": "Button",
+      "code": "C-BTN",
+      "group": "A",
+      "cases": [
+        {
+          "id": "C-BTN-02",
+          "checkpoint": "`loading` 静态",
+          "expected": "`aria-busy=\"true\"`；前置 Spinner 替换图标；宽度与加载前一致（不抖动）；点击不触发 `onclick`"
+        },
+        {
+          "id": "C-BTN-05",
+          "checkpoint": "`disabled`",
+          "expected": "原生 `disabled`；鼠标 / 回车 / 空格均不触发；不可 Tab 聚焦"
+        },
+        {
+          "id": "C-BTN-06",
+          "checkpoint": "`type` 默认 `button`",
+          "expected": "在 `<form>` 内点击不意外提交；`type=\"submit\"` 正常提交；`type=\"reset\"` 重置表单"
+        }
+      ]
+    },
+    {
+      "component": "Spinner",
+      "code": "C-SPN",
+      "group": "A",
+      "cases": [
+        {
+          "id": "C-SPN-02",
+          "checkpoint": "有 `label`",
+          "expected": "`role=\"status\"` + 可访问名称等于 `label`；文案更新后能播报"
+        }
+      ]
+    },
+    {
+      "component": "Link",
+      "code": "C-LNK",
+      "group": "A",
+      "cases": [
+        {
+          "id": "C-LNK-02",
+          "checkpoint": "`external`",
+          "expected": "自动补 `target=\"_blank\"` 与 `rel=\"noopener noreferrer\"`；显式传 `target` / `rel` 时以显式值为准（或合并，不产生危险 `opener`）"
+        },
+        {
+          "id": "C-LNK-03",
+          "checkpoint": "键盘与语义",
+          "expected": "原生 `<a>` 可 Tab 聚焦、Enter 触发；有可访问名称（children 文本或 aria-label）"
+        }
+      ]
+    },
+    {
+      "component": "Tag",
+      "code": "C-TAG",
+      "group": "A",
+      "cases": [
+        {
+          "id": "C-TAG-02",
+          "checkpoint": "`closable`",
+          "expected": "关闭按钮有可访问名称（默认「移除标签」，可用 `closeLabel` 覆盖）；点关闭按钮触发 `onclose` 一次；点标签本体不触发关闭"
+        },
+        {
+          "id": "C-TAG-04",
+          "checkpoint": "`selectable` 非受控",
+          "expected": "点击切换选中态并回调 `onPressedChange(next)`；`aria-pressed` 同步"
+        },
+        {
+          "id": "C-TAG-05",
+          "checkpoint": "`selectable` 受控",
+          "expected": "传 `pressed` 时点击只回调不自行切换；父级回写后状态更新"
+        }
+      ]
+    },
+    {
+      "component": "FloatButton",
+      "code": "C-FAB",
+      "group": "A",
+      "cases": [
+        {
+          "id": "C-FAB-01",
+          "checkpoint": "名称",
+          "expected": "纯图标时由 `ariaLabel` 提供可访问名称；无名称时静态检查告警 0"
+        },
+        {
+          "id": "C-FAB-02",
+          "checkpoint": "点击",
+          "expected": "鼠标 / Enter / Space 触发 `onClick` 一次；`disabled` 时不触发且不可聚焦"
+        }
+      ]
+    },
+    {
+      "component": "BackTop",
+      "code": "C-BTT",
+      "group": "A",
+      "cases": [
+        {
+          "id": "C-BTT-01",
+          "checkpoint": "显示阈值",
+          "expected": "滚动距离 ≤ `visibilityHeight` 时隐藏（不可聚焦 / 不占位或 `hidden`）；超过后出现"
+        },
+        {
+          "id": "C-BTT-03",
+          "checkpoint": "自定义 `target`",
+          "expected": "监听目标容器滚动而非 window；点击回滚该容器；不滚动整个页面"
+        },
+        {
+          "id": "C-BTT-05",
+          "checkpoint": "键盘与名称",
+          "expected": "按钮有可访问名称（如「回到顶部」）；Tab 聚焦、Enter / Space 触发"
+        }
+      ]
+    },
+    {
+      "component": "Row",
+      "code": "C-GRID",
+      "group": "B",
+      "cases": [
+        {
+          "id": "C-GRID-03",
+          "checkpoint": "超 12 换行",
+          "expected": "同一 Row 内列跨度之和 >12 时自动折行，行内不挤压变形"
+        }
+      ]
+    },
+    {
+      "component": "Layout",
+      "code": "C-LAYOUT",
+      "group": "B",
+      "cases": [
+        {
+          "id": "C-LAYOUT-01",
+          "checkpoint": "骨架方向",
+          "expected": "无 Sider 时纵向堆叠；含 Sider 时横向骨架（Content 在右）"
+        }
+      ]
+    },
+    {
+      "component": "Field",
+      "code": "C-FIELD",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-FIELD-01",
+          "checkpoint": "标签关联",
+          "expected": "`<label for>` 等于控件 id；点击标签聚焦对应控件"
+        },
+        {
+          "id": "C-FIELD-03",
+          "checkpoint": "`error`",
+          "expected": "有值即错误态：错误文案可见、danger 色；`errorId` 进入控件 `aria-describedby`；错误时 `helperText` 被替换不并存"
+        },
+        {
+          "id": "C-FIELD-06",
+          "checkpoint": "多实例隔离",
+          "expected": "两个 Field 的 helper/error/count id 互不相同，`htmlFor` 各自指向正确控件"
+        }
+      ]
+    },
+    {
+      "component": "Input",
+      "code": "C-INP",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-INP-02",
+          "checkpoint": "受控输入",
+          "expected": "输入时 `onchange` 每次击键触发并带当前值；父级回写后 DOM 值等于受控值；父级不回写则显示旧值（受控语义）"
+        },
+        {
+          "id": "C-INP-03",
+          "checkpoint": "非受控",
+          "expected": "`defaultValue` 初始生效，之后独立于 prop 变化"
+        },
+        {
+          "id": "C-INP-07",
+          "checkpoint": "label / error / helper / required",
+          "expected": "渲染正确并与控件 `aria-describedby`、`aria-invalid`、id 关联；错误时变 danger 边框"
+        },
+        {
+          "id": "C-INP-08",
+          "checkpoint": "`disabled` / `readOnly`",
+          "expected": "disabled 不可聚焦不提交；readOnly 可聚焦可选中复制、值仍提交"
+        },
+        {
+          "id": "C-INP-10",
+          "checkpoint": "表单行为",
+          "expected": "`name` 时进入 `FormData`；`<form>` reset 后恢复默认值；Enter 提交表单"
+        }
+      ]
+    },
+    {
+      "component": "Textarea",
+      "code": "C-TA",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-TA-02",
+          "checkpoint": "受控 / 非受控",
+          "expected": "同 Input：每次输入触发 `onchange`；受控不回写保持旧值"
+        },
+        {
+          "id": "C-TA-06",
+          "checkpoint": "label / error / helper",
+          "expected": "关联、错误边框、`aria-invalid` 与 Input 一致"
+        }
+      ]
+    },
+    {
+      "component": "Checkbox",
+      "code": "C-CHK",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-CHK-01",
+          "checkpoint": "基础",
+          "expected": "`<label>` 包裹原生 checkbox + 文案；点击文案任意位置切换",
+          "keywords": [
+            "点击标签",
+            "整行"
+          ]
+        },
+        {
+          "id": "C-CHK-02",
+          "checkpoint": "受控",
+          "expected": "`checked` + `onChange` 只回调不自改；父级回写后勾选态更新"
+        },
+        {
+          "id": "C-CHK-04",
+          "checkpoint": "`indeterminate`",
+          "expected": "视觉半选；DOM `indeterminate === true`，读屏读作 mixed；后续 prop 变 false 时清除"
+        },
+        {
+          "id": "C-CHK-07",
+          "checkpoint": "`disabled`",
+          "expected": "原生 disabled，点击/空格无效，不可聚焦，样式置灰"
+        },
+        {
+          "id": "C-CHK-08",
+          "checkpoint": "键盘",
+          "expected": "Tab 聚焦，Space 切换；焦点环可见（原生 input 不设 `display:none` 而丢失焦点）",
+          "keywords": [
+            "空格键"
+          ]
+        },
+        {
+          "id": "C-CHK-09",
+          "checkpoint": "表单",
+          "expected": "`name` / `value` 进入 FormData（未勾选不提交）；reset 恢复 `defaultChecked`"
+        }
+      ]
+    },
+    {
+      "component": "Radio",
+      "code": "C-RAD",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-RAD-01",
+          "checkpoint": "分组互斥",
+          "expected": "同 `name` 多个 Radio 只能选一个；选新值旧值自动取消（原生行为）"
+        },
+        {
+          "id": "C-RAD-02",
+          "checkpoint": "受控 / 非受控",
+          "expected": "`checked` + `onChange` 受控语义；`defaultChecked` 非受控"
+        }
+      ]
+    },
+    {
+      "component": "CheckGroup",
+      "code": "C-CGRP",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-CGRP-01",
+          "checkpoint": "分组语义",
+          "expected": "容器 `role=\"group\"`，可访问名称等于 `label`（字符串或富标签 snippet 均可用 `aria-labelledby` 关联）"
+        }
+      ]
+    },
+    {
+      "component": "Switch",
+      "code": "C-SW",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-SW-01",
+          "checkpoint": "角色与状态",
+          "expected": "`role=\"switch\"`，`aria-checked`/`checked` 与视觉一致；读屏读\"开关\"而非普通复选框"
+        },
+        {
+          "id": "C-SW-02",
+          "checkpoint": "切换交互",
+          "expected": "点击轨道/滑块/标签均可切换一次；触发一次 `onChange`"
+        },
+        {
+          "id": "C-SW-03",
+          "checkpoint": "受控 / 非受控",
+          "expected": "受控只回调；非受控管理内部状态；`defaultChecked` 生效"
+        },
+        {
+          "id": "C-SW-06",
+          "checkpoint": "`disabled`",
+          "expected": "不可切换、不可聚焦、置灰；表单不提交"
+        }
+      ]
+    },
+    {
+      "component": "Segmented",
+      "code": "C-SEG",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-SEG-01",
+          "checkpoint": "语义",
+          "expected": "容器 `radiogroup` + `aria-label`；每段 `role=\"radio\"` + `aria-checked` 正确"
+        },
+        {
+          "id": "C-SEG-03",
+          "checkpoint": "点击切换",
+          "expected": "`onChange(next, prev)` 参数正确；受控不自改、非受控自改"
+        },
+        {
+          "id": "C-SEG-04",
+          "checkpoint": "键盘",
+          "expected": "方向键在可用段间移动并选中（roving tabindex，仅选中段 tabindex=0）；跳过 disabled 项；首尾循环/停止行为一致",
+          "keywords": [
+            "左右键"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Rate",
+      "code": "C-RATE",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-RATE-01",
+          "checkpoint": "可交互语义",
+          "expected": "`role=\"radiogroup\"` + 5 个 `role=\"radio\"`（`aria-checked`、`aria-label=\"n 星\"`）；仅当前值 tabindex=0"
+        },
+        {
+          "id": "C-RATE-02",
+          "checkpoint": "点击评分",
+          "expected": "点第 n 星值为 n，`onChange(n, prev)`；受控不自改，非受控自改"
+        }
+      ]
+    },
+    {
+      "component": "Slider",
+      "code": "C-SLIDER",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-SLIDER-01",
+          "checkpoint": "值域与步长",
+          "expected": "仅在 `[min, max]` 内取值；按 `step` 对齐；默认 0–100 / 1"
+        },
+        {
+          "id": "C-SLIDER-02",
+          "checkpoint": "指针拖动",
+          "expected": "pointerdown 立即吸附到最近步长；拖动过程连续触发 `onChange`；pointerup 结束；拖动中不选中页面文字"
+        },
+        {
+          "id": "C-SLIDER-04",
+          "checkpoint": "键盘",
+          "expected": "←/↓ 减一步、→/↑ 加一步、Home 到 min、End 到 max；到边界不越界",
+          "keywords": [
+            "左右键"
+          ]
+        },
+        {
+          "id": "C-SLIDER-05",
+          "checkpoint": "ARIA",
+          "expected": "`role=\"slider\"`、`aria-valuemin/max/now` 与值同步；`aria-label` 提供名称"
+        }
+      ]
+    },
+    {
+      "component": "InputNumber",
+      "code": "C-NUM",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-NUM-01",
+          "checkpoint": "步进按钮",
+          "expected": "点「增加/减少」按 `step` 增减；到 `min/max` 边界停止并禁用对应按钮或忽略"
+        },
+        {
+          "id": "C-NUM-03",
+          "checkpoint": "钳制与精度",
+          "expected": "失焦/提交时按 `min/max` 钳制；`precision` 位小数四舍五入（`toFixed`），展示与回调值一致"
+        },
+        {
+          "id": "C-NUM-06",
+          "checkpoint": "无障碍",
+          "expected": "`<input inputmode=\"decimal\">` 或 `type=number` 语义；增/减按钮为原生 button 并有名称；`aria-invalid` 与错误文案关联"
+        }
+      ]
+    },
+    {
+      "component": "Search",
+      "code": "C-SRCH",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-SRCH-01",
+          "checkpoint": "防抖搜索",
+          "expected": "连续输入只在停手 `debounce` ms 后触发一次 `onSearch(last)`；每次输入都触发 `onChange`"
+        },
+        {
+          "id": "C-SRCH-02",
+          "checkpoint": "Enter",
+          "expected": "立即触发 `onSearch(当前值)`，并取消待触发的防抖计时器（不重复触发两次）"
+        },
+        {
+          "id": "C-SRCH-03",
+          "checkpoint": "清除按钮",
+          "expected": "有值时出现、无值时隐藏；点击清空输入、聚焦输入框、触发 `onSearch(\"\")` 且取消防抖；有可访问名称（「清除」）"
+        }
+      ]
+    },
+    {
+      "component": "AutoComplete",
+      "code": "C-AC",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-AC-01",
+          "checkpoint": "ARIA 结构",
+          "expected": "输入框 `role=\"combobox\"`、`aria-expanded`、`aria-controls` 指向 listbox、`aria-activedescendant` 指向当前高亮项；列表 `role=\"listbox\"`，项 `role=\"option\"`"
+        },
+        {
+          "id": "C-AC-04",
+          "checkpoint": "键盘",
+          "expected": "↓/↑ 在可用项间移动高亮并跳过 disabled；Enter 选中；Esc 关闭面板；高亮项改变时 `aria-activedescendant` 同步",
+          "keywords": [
+            "上下键"
+          ]
+        },
+        {
+          "id": "C-AC-05",
+          "checkpoint": "鼠标选择",
+          "expected": "点击/按下建议项选中（用 `mousedown` 早于 blur，防 blur 先关面板）；选中后回填输入框并触发 `onChange` + `onSelect`"
+        }
+      ]
+    },
+    {
+      "component": "Upload",
+      "code": "C-UP",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-UP-01",
+          "checkpoint": "选择文件",
+          "expected": "点击按钮或拖拽区打开文件选择器；`accept`、`multiple` 传到原生 `<input type=\"file\">`；选中后触发 `onPick(files)`"
+        },
+        {
+          "id": "C-UP-03",
+          "checkpoint": "文件清单",
+          "expected": "每项显示名称、状态（上传中/成功/失败 + 原因）；项间分隔线；失败项有「重试」操作并触发 `onRetry(item)`"
+        },
+        {
+          "id": "C-UP-04",
+          "checkpoint": "受控",
+          "expected": "传 `fileList` 时清单完全由外部决定，内部不私自增删；变更经 `onFileListChange(next)` 回传"
+        },
+        {
+          "id": "C-UP-06",
+          "checkpoint": "`disabled`",
+          "expected": "按钮禁用、拖拽区不接受拖入、不打开选择器、重试不可点、不触发任何回调"
+        }
+      ]
+    },
+    {
+      "component": "Form",
+      "code": "C-FORM",
+      "group": "C",
+      "cases": [
+        {
+          "id": "C-FORM-01",
+          "checkpoint": "提交成功",
+          "expected": "校验返回空对象 → `onSubmit(values)` 被调用一次，`values` 为 `name/id → 值` 全量映射；不调用 `onInvalidSubmit`"
+        },
+        {
+          "id": "C-FORM-02",
+          "checkpoint": "提交失败",
+          "expected": "校验返回错误表 → 不调用 `onSubmit`；`onInvalidSubmit(errors)` 收到同一错误表"
+        },
+        {
+          "id": "C-FORM-05",
+          "checkpoint": "值收集",
+          "expected": "收集所有带 `name`/`id` 的输入控件：input、textarea、checkbox 组、radio 组、select；未勾选/禁用项按 HTML 语义处理"
+        },
+        {
+          "id": "C-FORM-09",
+          "checkpoint": "原生提交",
+          "expected": "表单内 `<Button type=\"submit\">` 触发校验；输入框回车触发；校验失败不发请求"
+        }
+      ]
+    },
+    {
+      "component": "Select",
+      "code": "C-SEL",
+      "group": "D",
+      "cases": [
+        {
+          "id": "C-SEL-01",
+          "checkpoint": "单选",
+          "expected": "打开面板选一项后回填触发器并关闭；`onChange([value])`；再选另一项替换而非追加",
+          "keywords": [
+            "点击打开面板"
+          ]
+        },
+        {
+          "id": "C-SEL-02",
+          "checkpoint": "多选",
+          "expected": "已选项以可移除标签展示在触发器内；点击选项切换选中不关闭面板（或按文档）；`onChange` 数组完整"
+        },
+        {
+          "id": "C-SEL-03",
+          "checkpoint": "多选移除",
+          "expected": "点标签上的移除控件从值中删除该项并回调；点击移除不打开/关闭面板；移除控件可 Tab 到达并用 Enter/Space 触发，有名称「移除 <label>」",
+          "keywords": [
+            "可移除"
+          ]
+        },
+        {
+          "id": "C-SEL-04",
+          "checkpoint": "受控 / 非受控",
+          "expected": "受控时不自行变更只回调；非受控内部维护；`defaultValue` 初始生效"
+        },
+        {
+          "id": "C-SEL-05",
+          "checkpoint": "关闭行为",
+          "expected": "点击外部、Esc 关闭面板并把焦点还给触发器；选择后焦点回到触发器",
+          "keywords": [
+            "面板关闭",
+            "选择后关闭"
+          ]
+        },
+        {
+          "id": "C-SEL-07",
+          "checkpoint": "无障碍",
+          "expected": "触发器 `aria-haspopup=\"listbox\"` + `aria-expanded`；列表 `role=\"listbox\"`（多选 `aria-multiselectable`）；选项 `role=\"option\"` + `aria-selected`；有 `aria-label`"
+        }
+      ]
+    },
+    {
+      "component": "Calendar",
+      "code": "C-CAL",
+      "group": "D",
+      "cases": [
+        {
+          "id": "C-CAL-01",
+          "checkpoint": "42 格网格",
+          "expected": "固定 6 行 × 7 列；含上/下月补位日期并以弱化样式区分；星期表头顺序正确（周日或周一首列与文档一致）",
+          "keywords": [
+            "7 列",
+            "6 行"
+          ]
+        },
+        {
+          "id": "C-CAL-02",
+          "checkpoint": "选中日期",
+          "expected": "点击可选日期更新选中并回调 `yyyy-mm-dd`；受控不回写时选中不移动",
+          "keywords": [
+            "aria-selected"
+          ]
+        },
+        {
+          "id": "C-CAL-04",
+          "checkpoint": "禁用日期",
+          "expected": "`disabledDate` 为真的日期不可点、弱化显示、不触发 `onChange`、不可聚焦或 `aria-disabled`"
+        },
+        {
+          "id": "C-CAL-06",
+          "checkpoint": "翻月 / 翻年",
+          "expected": "上/下月按钮正确跨年（1 月→上年 12 月、12 月→次年 1 月）；`nav` 四种取值控制按钮显隐；`none` 无导航按钮"
+        },
+        {
+          "id": "C-CAL-10",
+          "checkpoint": "日期边界",
+          "expected": "闰年 2 月 29 日、大小月、跨年 12/31→1/1；补位日期点击行为（跳到该月选中或禁用，与文档一致）",
+          "keywords": [
+            "不可选"
+          ]
+        },
+        {
+          "id": "C-CAL-11",
+          "checkpoint": "时区",
+          "expected": "在非 UTC 时区（如 America/New_York）解析与格式化不偏移一天（本地时区构造，不用 `toISOString` 截断）"
+        }
+      ]
+    },
+    {
+      "component": "DatePicker",
+      "code": "C-DP",
+      "group": "D",
+      "cases": [
+        {
+          "id": "C-DP-01",
+          "checkpoint": "打开面板",
+          "expected": "点击/聚焦输入框打开日历面板；触发器 `aria-haspopup`、`aria-expanded`；`role=\"combobox\"` + `aria-controls` 指向面板"
+        },
+        {
+          "id": "C-DP-02",
+          "checkpoint": "选择日期",
+          "expected": "点日历某日 → 值更新、输入框显示 `yyyy-mm-dd`、面板关闭、焦点回输入框、`onChange` 触发一次"
+        },
+        {
+          "id": "C-DP-03",
+          "checkpoint": "手输合法日期",
+          "expected": "键入 `2026-03-15` 回车/失焦后提交为值并回调；非法格式/不存在日期（`2026-02-30`）不提交、恢复原值或按文档报错，不产生脏值"
+        },
+        {
+          "id": "C-DP-08",
+          "checkpoint": "受控 / 非受控",
+          "expected": "受控只回调；外部改 `value` 后输入框同步；`defaultValue` 生效"
+        },
+        {
+          "id": "C-DP-09",
+          "checkpoint": "键盘关闭",
+          "expected": "Esc 关闭面板并把焦点还给输入框；Tab 移出关闭面板，且不丢失刚输入的值（校验/提交后）",
+          "keywords": [
+            "esc"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "DateRangePicker",
+      "code": "C-DRP",
+      "group": "D",
+      "cases": [
+        {
+          "id": "C-DRP-01",
+          "checkpoint": "双月面板",
+          "expected": "并排两个月历（当月 + 下月），月份连续；翻左月右月跟随，两个面板翻页联动一致",
+          "keywords": [
+            "双月"
+          ]
+        },
+        {
+          "id": "C-DRP-02",
+          "checkpoint": "两次点击成区间",
+          "expected": "第一次点击设为起点（仅起点高亮）；移动鼠标预览 `[起点, 悬停日]`；第二次点击设为终点并提交 `[start, end]`，面板关闭",
+          "keywords": [
+            "两次点击"
+          ]
+        },
+        {
+          "id": "C-DRP-03",
+          "checkpoint": "反序选择",
+          "expected": "第二次点击早于起点时自动交换为 `[早, 晚]`，不产生非法区间",
+          "keywords": [
+            "交换"
+          ]
+        },
+        {
+          "id": "C-DRP-09",
+          "checkpoint": "Emits",
+          "expected": "第一次点击只触发 `onDayHover`/内部状态、不触发 `onChange`；区间完整后才触发一次 `onChange`"
+        },
+        {
+          "id": "C-DRP-10",
+          "checkpoint": "受控 / 非受控",
+          "expected": "受控只回调；外部改值后两个面板定位与高亮同步"
+        }
+      ]
+    },
+    {
+      "component": "TimePicker",
+      "code": "C-TP",
+      "group": "D",
+      "cases": [
+        {
+          "id": "C-TP-01",
+          "checkpoint": "24 小时制",
+          "expected": "输出严格 `HH:mm`（两位补零）；`00:00`–`23:59` 边界正确；`24:00` 不接受",
+          "keywords": [
+            "hh:mm"
+          ]
+        },
+        {
+          "id": "C-TP-02",
+          "checkpoint": "时/分双列",
+          "expected": "打开后显示小时列与分钟列；点选小时更新值、分钟列按 `minuteStep` 生成（默认 60 项）；选择后回填输入框"
+        },
+        {
+          "id": "C-TP-04",
+          "checkpoint": "手输",
+          "expected": "输入 `9:05` / `09:05` 归一化为 `09:05` 并回调；非法（`25:00`、`ab:cd`）不提交、恢复原值"
+        },
+        {
+          "id": "C-TP-07",
+          "checkpoint": "受控 / 非受控",
+          "expected": "受控只回调；外部改值后输入框与高亮列同步"
+        }
+      ]
+    },
+    {
+      "component": "Tree",
+      "code": "C-TREE",
+      "group": "D",
+      "cases": [
+        {
+          "id": "C-TREE-01",
+          "checkpoint": "基础渲染",
+          "expected": "按层级缩进渲染所有节点；默认全部收起（或按文档）；根节点列表 `role=\"tree\"`，节点 `role=\"treeitem\"`"
+        },
+        {
+          "id": "C-TREE-02",
+          "checkpoint": "展开 / 收起",
+          "expected": "点箭头（或节点）展开/收起子级；叶子无展开图标；`aria-expanded` 同步；`onExpand` 返回完整新数组"
+        },
+        {
+          "id": "C-TREE-04",
+          "checkpoint": "选中",
+          "expected": "点击节点选中（单选）；`aria-selected` 同步；`onSelect(key)`；再点同一节点行为按文档"
+        },
+        {
+          "id": "C-TREE-05",
+          "checkpoint": "勾选联动",
+          "expected": "`checkable` 时每节点有复选框；勾父级全选后代、勾全部后代父级自动选中、部分选中父级半选（`indeterminate`）；`onCheck` 数组为当前全选中的 key 集"
+        },
+        {
+          "id": "C-TREE-07",
+          "checkpoint": "受控 / 非受控勾选",
+          "expected": "`checkedKeys` 受控只回调；非受控内部维护；切换时半选重算正确"
+        },
+        {
+          "id": "C-TREE-09",
+          "checkpoint": "无障碍",
+          "expected": "`role=\"group\"` 嵌套子级；每个 treeitem 有名称（title 文本）；`aria-expanded`/`aria-selected`/`aria-checked` 完整"
+        }
+      ]
+    },
+    {
+      "component": "TreeSelect",
+      "code": "C-TSEL",
+      "group": "D",
+      "cases": [
+        {
+          "id": "C-TSEL-01",
+          "checkpoint": "选择回填",
+          "expected": "打开树面板选节点 → 触发器显示该节点 title、面板关闭、`onChange(key)` 一次"
+        },
+        {
+          "id": "C-TSEL-02",
+          "checkpoint": "触发器语义",
+          "expected": "`role=\"combobox\"` + `aria-expanded` + `aria-controls` 指向面板；有可访问名称"
+        },
+        {
+          "id": "C-TSEL-04",
+          "checkpoint": "受控 / 非受控",
+          "expected": "受控只回调；外部改 `value` 后显示同步；`defaultValue` 初始生效"
+        },
+        {
+          "id": "C-TSEL-09",
+          "checkpoint": "传参正确性",
+          "expected": "框架绑定参数名正确（如 Svelte `selectedKey` vs `model-value` 不静默落到 attrs），`<TreeSelect value=...>` 真正受控"
+        }
+      ]
+    },
+    {
+      "component": "Cascader",
+      "code": "C-CASC",
+      "group": "D",
+      "cases": [
+        {
+          "id": "C-CASC-01",
+          "checkpoint": "逐列展开",
+          "expected": "点击有子级的项在其右侧追加下一列；同级点另一项替换后续列；点叶子提交值并关闭面板"
+        },
+        {
+          "id": "C-CASC-02",
+          "checkpoint": "回调",
+          "expected": "`onChange(key, path)`：`key` 为叶子 key，`path` 从根到叶完整；只选非叶子不触发 `onChange`"
+        },
+        {
+          "id": "C-CASC-06",
+          "checkpoint": "受控 / 非受控",
+          "expected": "受控只回调；外部改值后列高亮同步"
+        }
+      ]
+    },
+    {
+      "component": "Transfer",
+      "code": "C-XFER",
+      "group": "D",
+      "cases": [
+        {
+          "id": "C-XFER-02",
+          "checkpoint": "单侧勾选",
+          "expected": "勾选某侧项目仅影响该侧操作按钮状态；两侧勾选互不串",
+          "keywords": [
+            "勾选"
+          ]
+        },
+        {
+          "id": "C-XFER-03",
+          "checkpoint": "右移",
+          "expected": "勾选左侧若干项点「右移」→ 这些项进入右栏（顺序稳定）、`targetKeys` 更新、左侧选中清空；`onChange` 的 `direction` 为 right、`movedKeys` 正确"
+        },
+        {
+          "id": "C-XFER-04",
+          "checkpoint": "左移",
+          "expected": "反向操作同理，`direction` 为 left"
+        },
+        {
+          "id": "C-XFER-05",
+          "checkpoint": "按钮禁用态",
+          "expected": "该侧无勾选时对应移动按钮禁用；`disabled` 整个组件时所有操作与勾选禁用"
+        },
+        {
+          "id": "C-XFER-06",
+          "checkpoint": "禁用项",
+          "expected": "`item.disabled` 不可勾选（点复选框/整行无效）、不能随全选被移动、计入计数时排除"
+        },
+        {
+          "id": "C-XFER-07",
+          "checkpoint": "受控 / 非受控",
+          "expected": "受控时 `targetKeys` 不变则项目不动，只回调；非受控内部维护 `defaultTargetKeys` 起步"
+        }
+      ]
+    },
+    {
+      "component": "AvatarGroup",
+      "code": "C-AVG",
+      "group": "E",
+      "cases": [
+        {
+          "id": "C-AVG-01",
+          "checkpoint": "折叠计数",
+          "expected": "子项数 > `max` 时只显示前 `max` 个 + 「+N」；N = 总数 − max；不传 `max` 全部显示"
+        }
+      ]
+    },
+    {
+      "component": "Badge",
+      "code": "C-BADGE",
+      "group": "E",
+      "cases": [
+        {
+          "id": "C-BADGE-02",
+          "checkpoint": "0 与隐藏",
+          "expected": "`count=0` 默认不显示；`showZero` 时显示 `0`；`count=undefined` 不显示；`dot` 优先替代数字"
+        }
+      ]
+    },
+    {
+      "component": "Card",
+      "code": "C-CARD",
+      "group": "E",
+      "cases": [
+        {
+          "id": "C-CARD-04",
+          "checkpoint": "整卡可点",
+          "expected": "传 `onclick` 时为可交互卡片：`role=\"button\"`、`tabindex=\"0\"`、Enter/Space 触发 `onclick`、有焦点样式；无 `onclick` 时不带 button 角色与 tabindex"
+        },
+        {
+          "id": "C-CARD-05",
+          "checkpoint": "整卡可点 + 内部交互",
+          "expected": "卡内按钮/链接点击不误触发卡片 `onclick`（阻止冒泡或按文档）；内部可聚焦元素仍可 Tab 到达"
+        }
+      ]
+    },
+    {
+      "component": "Alert",
+      "code": "C-ALERT",
+      "group": "E",
+      "cases": [
+        {
+          "id": "C-ALERT-02",
+          "checkpoint": "角色",
+          "expected": "默认 `role=\"status\"`；`urgent` 时 `role=\"alert\"`（立即播报）"
+        },
+        {
+          "id": "C-ALERT-03",
+          "checkpoint": "关闭",
+          "expected": "`closable` 时显示关闭按钮，有可访问名称（`closeLabel` 可覆盖）；点击后整条从 DOM 移除并触发 `onclose` 一次"
+        }
+      ]
+    },
+    {
+      "component": "List",
+      "code": "C-LIST",
+      "group": "E",
+      "cases": [
+        {
+          "id": "C-LIST-03",
+          "checkpoint": "行内操作",
+          "expected": "每个操作可点并触发对应 `onClick`；`danger` 转危险色；`href` 渲染为链接可新开/跳转；点击操作不触发行点击（若行可点）"
+        }
+      ]
+    },
+    {
+      "component": "Accordion",
+      "code": "C-ACC",
+      "group": "E",
+      "cases": [
+        {
+          "id": "C-ACC-01",
+          "checkpoint": "手风琴互斥",
+          "expected": "任意时刻至多展开一项；点已展开项收起为 `null`；点另一项则切换到该项（旧项自动收起）"
+        },
+        {
+          "id": "C-ACC-02",
+          "checkpoint": "默认与受控",
+          "expected": "默认全收起；`defaultOpenKey` 初始展开；传 `openKey` 时只回调 `onToggle` 不自改，父级改值后展开状态同步"
+        },
+        {
+          "id": "C-ACC-04",
+          "checkpoint": "无障碍关联",
+          "expected": "标题按钮 `aria-expanded` 同步；`aria-controls` 指向面板；面板 `aria-labelledby` 指向按钮；面板收起用 `hidden`"
+        }
+      ]
+    },
+    {
+      "component": "Steps",
+      "code": "C-STEPS",
+      "group": "E",
+      "cases": [
+        {
+          "id": "C-STEPS-01",
+          "checkpoint": "状态推导",
+          "expected": "未显式给 `status` 时：`current` 之前为 finish、当前为 process、之后为 wait；`current` 越界（负/≥长度）不报错"
+        },
+        {
+          "id": "C-STEPS-03",
+          "checkpoint": "当前步标注",
+          "expected": "当前步 `aria-current=\"step\"`，读屏可感知当前位置"
+        }
+      ]
+    },
+    {
+      "component": "Progress",
+      "code": "C-PROG",
+      "group": "E",
+      "cases": [
+        {
+          "id": "C-PROG-01",
+          "checkpoint": "百分比",
+          "expected": "0 / 50 / 100 时填充宽度（弧长）正确；`percent` 越界钳制到 0–100；`undefined` 按 0 处理不出现 NaN"
+        },
+        {
+          "id": "C-PROG-06",
+          "checkpoint": "无障碍",
+          "expected": "`role=\"progressbar\"` + `aria-valuemin=0` `aria-valuemax=100` `aria-valuenow`（不确定态可省略 valuenow）；`label` 提供可访问名称"
+        }
+      ]
+    },
+    {
+      "component": "Descriptions",
+      "code": "C-DESC",
+      "group": "E",
+      "cases": [
+        {
+          "id": "C-DESC-01",
+          "checkpoint": "列数与换行",
+          "expected": "默认 3 列；`column=1/2/4` 生效；窄屏（<768px）强制单列；每行放不下时换行正确"
+        },
+        {
+          "id": "C-DESC-02",
+          "checkpoint": "`span` 放置算法",
+          "expected": "`span` 跨列占位正确；`span > column` 时截断为 column；当前行剩余列不足时换到下一行起排；行末剩余列补齐不丢格"
+        }
+      ]
+    },
+    {
+      "component": "Banner",
+      "code": "C-BANNER",
+      "group": "E",
+      "cases": [
+        {
+          "id": "C-BANNER-03",
+          "checkpoint": "关闭",
+          "expected": "`closable` 显示关闭按钮（有名称）；点击后整条消失并触发 `onClose` 一次"
+        },
+        {
+          "id": "C-BANNER-04",
+          "checkpoint": "`storageKey` 持久化",
+          "expected": "关闭后写入 localStorage；同 key 重新挂载/刷新后保持关闭不再出现；不传 `storageKey` 时关闭不持久化（重挂恢复）"
+        }
+      ]
+    },
+    {
+      "component": "Image",
+      "code": "C-IMG",
+      "group": "E",
+      "cases": [
+        {
+          "id": "C-IMG-03",
+          "checkpoint": "失败态与重试",
+          "expected": "加载失败显示同比例虚线框 + 「加载失败 / 重试」；点重试重新请求同一 `src`（重新挂载 img，失败→成功能恢复显示）"
+        },
+        {
+          "id": "C-IMG-04",
+          "checkpoint": "预览",
+          "expected": "`preview` 为真时点击图片打开预览层；Esc / 关闭按钮 / 点遮罩关闭并焦点回到图片；预览为模态（锁滚动、焦点陷阱）"
+        },
+        {
+          "id": "C-IMG-06",
+          "checkpoint": "`alt`",
+          "expected": "透传到 `<img alt>`；`alt=\"\"` 允许（装饰图）；不传 `alt` 类型报错"
+        }
+      ]
+    },
+    {
+      "component": "Carousel",
+      "code": "C-CARO",
+      "group": "E",
+      "cases": [
+        {
+          "id": "C-CARO-01",
+          "checkpoint": "切换",
+          "expected": "上一张/下一张按钮切换索引，循环（首↔尾）；`onChange(index)` 每次切换触发一次"
+        },
+        {
+          "id": "C-CARO-06",
+          "checkpoint": "计时器清理",
+          "expected": "卸载后无 setInterval 残留；切到隐藏/暂停后不再触发 `onChange`；连续快速点箭头时计时器正确重置"
+        },
+        {
+          "id": "C-CARO-07",
+          "checkpoint": "无障碍",
+          "expected": "容器为带 `aria-label` 的 region（不重复加 role 导致告警）；非当前 slide 不可聚焦/对读屏隐藏（`aria-hidden` + `inert`/hidden）；有页码指示器时可读"
+        }
+      ]
+    },
+    {
+      "component": "Tabs",
+      "code": "C-TABS",
+      "group": "F",
+      "cases": [
+        {
+          "id": "C-TABS-01",
+          "checkpoint": "语义结构",
+          "expected": "`tablist` 容器；每项 `role=\"tab\"` + `aria-selected`；有 `content` 的项才渲染 `role=\"tabpanel\"`；tab 的 `aria-controls` 指向面板、面板 `aria-labelledby` 指向 tab"
+        },
+        {
+          "id": "C-TABS-03",
+          "checkpoint": "点击切换",
+          "expected": "点另一页签选中并触发一次 `onChange(key)`；点已选中项不重复回调"
+        },
+        {
+          "id": "C-TABS-04",
+          "checkpoint": "受控 / 非受控",
+          "expected": "传 `activeKey` 时点击只回调、选中态不变；非受控自行切换；外部改 `activeKey` 后选中与面板同步"
+        },
+        {
+          "id": "C-TABS-06",
+          "checkpoint": "键盘 roving",
+          "expected": "方向键在可用页签间循环移动并激活对应项（自动激活）；键盘激活同样触发 `onChange`；Home/End 行为按实现且一致"
+        },
+        {
+          "id": "C-TABS-07",
+          "checkpoint": "面板显隐",
+          "expected": "非当前面板带 `hidden`（不可聚焦、对读屏隐藏），当前面板可见；无 `content` 的页签不产生空面板"
+        },
+        {
+          "id": "C-TABS-10",
+          "checkpoint": "多实例",
+          "expected": "两个 Tabs 的 `id`/`aria-controls`/`aria-labelledby` 不冲突"
+        }
+      ]
+    },
+    {
+      "component": "Breadcrumb",
+      "code": "C-BRAD",
+      "group": "F",
+      "cases": [
+        {
+          "id": "C-BRAD-02",
+          "checkpoint": "末项",
+          "expected": "最后一项表示当前页：`aria-current=\"page\"`，不渲染为可点击链接（即使传了 `href` / 不触发跳转）"
+        }
+      ]
+    },
+    {
+      "component": "Pagination",
+      "code": "C-PAGE",
+      "group": "F",
+      "cases": [
+        {
+          "id": "C-PAGE-01",
+          "checkpoint": "页数计算",
+          "expected": "总页数 = `ceil(total / pageSize)`；`total=0` 时至少 1 页或按文档；`total` 恰好整除不出现空尾页"
+        },
+        {
+          "id": "C-PAGE-02",
+          "checkpoint": "翻页",
+          "expected": "点页码切换并触发 `onChange(page, pageSize)`；上一页/下一页在首/末页禁用（`disabled` 且 `aria-disabled`）；点当前页不重复回调"
+        },
+        {
+          "id": "C-PAGE-03",
+          "checkpoint": "折叠算法",
+          "expected": "总页数 ≤ `foldAfter` 全量展示；超出时只显示首尾 + 当前页邻近，省略处为可点「…」；首页/末页附近不出现无意义省略号",
+          "keywords": [
+            "折叠"
+          ]
+        },
+        {
+          "id": "C-PAGE-08",
+          "checkpoint": "受控 / 非受控",
+          "expected": "受控 `current` 不回写时页码不变只回调；非受控 `defaultCurrent` 起步；外部改 `current` 后高亮同步；`current` 越界时行为明确"
+        },
+        {
+          "id": "C-PAGE-10",
+          "checkpoint": "无障碍",
+          "expected": "导航区有名称（如「分页」）；当前页 `aria-current=\"page\"`；所有按钮原生 button 有名称；页码变化读屏可感知"
+        }
+      ]
+    },
+    {
+      "component": "Menu",
+      "code": "C-MENU",
+      "group": "F",
+      "cases": [
+        {
+          "id": "C-MENU-02",
+          "checkpoint": "选中",
+          "expected": "点击叶子项设为选中并触发 `onSelectedChange(key)` 与 `onSelect(key)`；同项重复点击是否回调按文档；父级项（有 children）点击只展开不选中"
+        },
+        {
+          "id": "C-MENU-03",
+          "checkpoint": "受控 / 非受控",
+          "expected": "传 `selectedKey` 时只回调不自改；`defaultSelectedKey` 初始生效；外部改值高亮同步"
+        },
+        {
+          "id": "C-MENU-07",
+          "checkpoint": "键盘",
+          "expected": "上下方向键在可见项间移动（跳过 disabled）；→ 进入/展开子级、← 收起或回父级；Enter/Space 激活；Esc 关弹出层；roving tabindex 单停靠点",
+          "keywords": [
+            "上下键"
+          ]
+        },
+        {
+          "id": "C-MENU-08",
+          "checkpoint": "无障碍",
+          "expected": "`role=\"menu\"` / `menuitem`（或 nav+列表语义与实现一致）、`aria-expanded`（有子级项）、`aria-disabled`、选中态 `aria-current` 或 `aria-selected` 之一且同步；容器 `tabindex=-1` 满足静态检查"
+        }
+      ]
+    },
+    {
+      "component": "Dropdown",
+      "code": "C-DROP",
+      "group": "F",
+      "cases": [
+        {
+          "id": "C-DROP-01",
+          "checkpoint": "触发器约定",
+          "expected": "trigger 收到 `open` 与 `toggle`；触发器自行绑定 `aria-expanded={open}` 与点击切换；点击触发一次开/合"
+        },
+        {
+          "id": "C-DROP-02",
+          "checkpoint": "打开与关闭",
+          "expected": "点击触发器打开；点击外部关闭；Esc 关闭；再次点击触发器关闭；不出现\"点击触发器先外部关闭再 toggle 重新打开\"的双触发",
+          "keywords": [
+            "打开面板",
+            "打开后"
+          ]
+        },
+        {
+          "id": "C-DROP-04",
+          "checkpoint": "选择项",
+          "expected": "点菜单项触发 `onSelect(key)` 并关闭（若项 `disabled` 不触发）；`onChange`（若为单选值语义）参数正确；`danger` 样式生效"
+        },
+        {
+          "id": "C-DROP-05",
+          "checkpoint": "受控 / 非受控",
+          "expected": "传 `open` 时开关只经 `onOpenChange` 由父级决定；`defaultOpen` 初始生效；外部强制关闭时面板隐藏"
+        },
+        {
+          "id": "C-DROP-08",
+          "checkpoint": "无障碍",
+          "expected": "触发器 `aria-haspopup`、`aria-expanded`；菜单 `role=\"menu\"`，项 `role=\"menuitem\"` / `menuitemcheckbox`（带勾选标记时 `aria-checked`）、`aria-disabled`"
+        }
+      ]
+    },
+    {
+      "component": "Anchor",
+      "code": "C-ANCHOR",
+      "group": "F",
+      "cases": [
+        {
+          "id": "C-ANCHOR-03",
+          "checkpoint": "滚动联动（scroll spy）",
+          "expected": "滚动页面时高亮当前所在区块条目并触发 `onChange(key)`；到页面底部时末项可高亮；顶部时首项高亮"
+        }
+      ]
+    },
+    {
+      "component": "Tooltip",
+      "code": "C-TIP",
+      "group": "G",
+      "cases": [
+        {
+          "id": "C-TIP-01",
+          "checkpoint": "显示 / 隐藏",
+          "expected": "鼠标移入触发器出现提示，移出消失；触发器聚焦（focusin）出现，失焦（focusout）消失；Esc 关闭"
+        },
+        {
+          "id": "C-TIP-03",
+          "checkpoint": "ARIA 关联",
+          "expected": "触发器通过参数拿到 `aria-describedby` 指向提示 id；提示为 `role=\"tooltip\"`；提示不可聚焦、不抢焦点"
+        }
+      ]
+    },
+    {
+      "component": "Popover",
+      "code": "C-POP",
+      "group": "G",
+      "cases": [
+        {
+          "id": "C-POP-01",
+          "checkpoint": "开合",
+          "expected": "点触发器切换；点击面板外部关闭；点面板内部不关闭；再次点触发器关闭"
+        },
+        {
+          "id": "C-POP-02",
+          "checkpoint": "受控 / 非受控",
+          "expected": "传 `open` 时只回调 `onOpenChange` 不自改；`defaultOpen` 初始打开；外部设 `open=false` 面板隐藏、触发器的 `aria-expanded` 同步"
+        }
+      ]
+    },
+    {
+      "component": "Popconfirm",
+      "code": "C-PCONF",
+      "group": "G",
+      "cases": [
+        {
+          "id": "C-PCONF-02",
+          "checkpoint": "确认",
+          "expected": "点确认触发 `onConfirm` 一次并关闭气泡；`danger` 时确认按钮为危险样式；确认后焦点回到触发器"
+        },
+        {
+          "id": "C-PCONF-03",
+          "checkpoint": "取消",
+          "expected": "点取消触发 `onCancel` 并关闭；Esc 关闭视为取消（触发 `onCancel` 或不触发需与文档一致）；点气泡外不确认，关闭行为明确"
+        },
+        {
+          "id": "C-PCONF-04",
+          "checkpoint": "受控 / 非受控",
+          "expected": "传 `open` 时确认/取消只回调 `onOpenChange`，由父级关闭；不传时内部关闭"
+        }
+      ]
+    },
+    {
+      "component": "Modal",
+      "code": "C-MODAL",
+      "group": "G",
+      "cases": [
+        {
+          "id": "C-MODAL-01",
+          "checkpoint": "打开 / 关闭",
+          "expected": "`open=true` 渲染到 Portal（默认 body）；`open=false` 移除面板与遮罩；关闭不残留 DOM"
+        },
+        {
+          "id": "C-MODAL-02",
+          "checkpoint": "语义",
+          "expected": "面板 `role=\"dialog\"` + `aria-modal=\"true\"`；有 `title` 时 `aria-labelledby` 指向标题；无 `title` 时仍需可访问名称（`aria-label`，否则报缺陷）"
+        },
+        {
+          "id": "C-MODAL-03",
+          "checkpoint": "焦点移入",
+          "expected": "打开后焦点移入面板（首个可聚焦元素或面板本身 `tabindex=-1`），不停留在背景页面"
+        },
+        {
+          "id": "C-MODAL-04",
+          "checkpoint": "焦点陷阱",
+          "expected": "Tab / Shift+Tab 在面板内首尾循环，焦点不逃到背景；背景内容不可 Tab 到达（inert / aria-hidden / 焦点拦截）"
+        },
+        {
+          "id": "C-MODAL-05",
+          "checkpoint": "关闭后焦点回归",
+          "expected": "任何方式关闭后焦点回到打开前的触发元素；触发元素已卸载时回退到合理位置不报错",
+          "keywords": [
+            "焦点回原位"
+          ]
+        },
+        {
+          "id": "C-MODAL-06",
+          "checkpoint": "Esc 关闭",
+          "expected": "按 Esc 触发 `onCancel` 一次；嵌套 Modal 只关最顶层；`onCancel` 未提供时按文档是否仍可关"
+        },
+        {
+          "id": "C-MODAL-07",
+          "checkpoint": "遮罩关闭",
+          "expected": "点遮罩触发 `onCancel`；`closeOnScrim=false` 时点遮罩不关闭；点面板内部不关闭"
+        },
+        {
+          "id": "C-MODAL-08",
+          "checkpoint": "确认模式",
+          "expected": "`confirm` 时显示底部操作区：取消（次按钮）+ 确认（主按钮，`danger` 时危险样式）；点确认触发 `onOk`，不自动关闭（由父级控制 `open`）；`okText`/`cancelText` 生效"
+        }
+      ]
+    },
+    {
+      "component": "Drawer",
+      "code": "C-DRAWER",
+      "group": "G",
+      "cases": [
+        {
+          "id": "C-DRAWER-01",
+          "checkpoint": "打开 / 关闭",
+          "expected": "`open=true` 从指定侧滑入并显示遮罩；`open=false` 移除；`placement` 左右方向正确"
+        },
+        {
+          "id": "C-DRAWER-02",
+          "checkpoint": "语义",
+          "expected": "面板 `role=\"dialog\"` + `aria-modal=\"true\"`；标题关联（`aria-labelledby`）；无标题时仍有可访问名称"
+        },
+        {
+          "id": "C-DRAWER-03",
+          "checkpoint": "关闭入口",
+          "expected": "关闭按钮（有名称，点击触发 `onClose`）、Esc、点遮罩（`closeOnScrim` 时）三种方式均只触发一次 `onClose`；点面板内部不关闭"
+        },
+        {
+          "id": "C-DRAWER-04",
+          "checkpoint": "焦点管理",
+          "expected": "打开焦点移入抽屉；Tab 焦点陷阱在抽屉内循环；关闭后焦点回触发元素",
+          "keywords": [
+            "焦点锁定"
+          ]
+        },
+        {
+          "id": "C-DRAWER-09",
+          "checkpoint": "关闭回调闭环",
+          "expected": "内部关闭入口通过 `onClose` 通知父级；在框架受控绑定下父级能同步关闭（不出现只能关一半）"
+        }
+      ]
+    },
+    {
+      "component": "Toast",
+      "code": "C-TOAST",
+      "group": "G",
+      "cases": [
+        {
+          "id": "C-TOAST-02",
+          "checkpoint": "自动消失",
+          "expected": "默认约 4000ms 后消失并回调 `onOpenChange(false)`；`duration=50` 时约 50ms 后消失；`duration=0` 永不自动消失"
+        },
+        {
+          "id": "C-TOAST-03",
+          "checkpoint": "计时器管理",
+          "expected": "关闭后计时器清理不再触发回调；重新打开重新计时；卸载时清理；快速开关不出现旧计时器把新提示关掉",
+          "keywords": [
+            "消失",
+            "到点"
+          ]
+        },
+        {
+          "id": "C-TOAST-06",
+          "checkpoint": "受控 / 非受控",
+          "expected": "传 `open` 时自动消失只通过 `onOpenChange(false)` 通知父级，不自行隐藏（或按文档）；`defaultOpen` 初始显示"
+        },
+        {
+          "id": "C-TOAST-08",
+          "checkpoint": "无障碍",
+          "expected": "有 `role=\"status\"` 或 `role=\"alert\"`（按类型/文档）并进入 live region 播报；不抢焦点"
+        }
+      ]
+    },
+    {
+      "component": "Notification",
+      "code": "C-NOTI",
+      "group": "G",
+      "cases": [
+        {
+          "id": "C-NOTI-02",
+          "checkpoint": "自动消失",
+          "expected": "默认 8000ms 关闭；`duration=0` 不自动关闭；关闭时触发 `onClose` 与 `onOpenChange(false)` 各一次（按实现，不重复）"
+        },
+        {
+          "id": "C-NOTI-03",
+          "checkpoint": "手动关闭",
+          "expected": "有关闭按钮（有名称）；点击关闭并触发回调；关闭后 DOM 移除"
+        },
+        {
+          "id": "C-NOTI-04",
+          "checkpoint": "受控 / 非受控",
+          "expected": "互斥语义与 Toast 一致：受控只通知，非受控自管"
+        },
+        {
+          "id": "C-NOTI-08",
+          "checkpoint": "无障碍",
+          "expected": "`role=\"alert\"` 或 `status`（与紧急程度匹配）进入 live region；不抢焦点；关闭按钮可键盘到达"
+        }
+      ]
+    },
+    {
+      "component": "Table",
+      "code": "C-TABLE",
+      "group": "H",
+      "cases": [
+        {
+          "id": "C-TABLE-01",
+          "checkpoint": "基础渲染",
+          "expected": "表头按 `columns` 顺序渲染；每行按 `rowKey`（缺省 `row.key`）唯一标识；单元格内容取 `row[col.key]`；无数据列不渲染空列"
+        },
+        {
+          "id": "C-TABLE-04",
+          "checkpoint": "排序循环",
+          "expected": "点击带 `sorter` 的表头：升序 → 降序 → 取消排序 三态循环，只影响该列；无 `sorter` 的列不可排序"
+        },
+        {
+          "id": "C-TABLE-06",
+          "checkpoint": "排序后状态保持",
+          "expected": "排序后已勾选行、展开行保持原选择/展开（按 rowKey 而非索引）；受控 `selectedKeys` 不受影响"
+        },
+        {
+          "id": "C-TABLE-07",
+          "checkpoint": "树形展开",
+          "expected": "有 `children` 的行显示展开控件；展开后子行按 `depth` 缩进 24px/层并紧随父行；收起后子行不可见、不可聚焦；叶子行无展开控件"
+        },
+        {
+          "id": "C-TABLE-09",
+          "checkpoint": "行选择",
+          "expected": "`selectable` 时首列渲染勾选框；点单行勾选/取消触发 `onSelectedKeysChange`；表头全选/取消全选；部分选中时表头勾选框 `indeterminate` 半选"
+        },
+        {
+          "id": "C-TABLE-11",
+          "checkpoint": "受控 / 非受控选择",
+          "expected": "传 `selectedKeys` 时只回调不自改；`defaultSelectedKeys` 初始生效；外部改值后勾选态同步"
+        },
+        {
+          "id": "C-TABLE-12",
+          "checkpoint": "固定列",
+          "expected": "`fixed=\"left\"` / `fixed=\"right\"` 使用 sticky 且带渐隐遮罩；横向滚动时固定列覆盖滚动列且不透底；固定列偏移量按实际列宽计算；列宽变化（resize / 列设置）后偏移重算"
+        },
+        {
+          "id": "C-TABLE-17",
+          "checkpoint": "列设置持久化",
+          "expected": "变更写入 `localStorage[\"ax-table:<settingsKey>\"]`；刷新/重新挂载后恢复显隐与顺序；`onSettingsChange(note)` 被调用；storage 中未知/已删列 key 被忽略；读取损坏 JSON 或 localStorage 不可用时回退默认列不抛错"
+        },
+        {
+          "id": "C-TABLE-19",
+          "checkpoint": "虚拟滚动",
+          "expected": "行数超过阈值（100）启用虚拟滚动：只渲染可视窗口 ± 缓冲行；占位行高与行高一致；滚动到中部/底部行内容与序号正确；排序、展开、选择后虚拟列表重新计算；行数回落到阈值以下恢复普通渲染"
+        },
+        {
+          "id": "C-TABLE-23",
+          "checkpoint": "无障碍语义",
+          "expected": "原生 `table/thead/tbody/th`；表头 `scope=\"col\"`；勾选框有名称（「选择第 n 行」或含行标题）；展开按钮有名称；表格有名称（caption / aria-label）"
+        }
+      ]
+    },
+    {
+      "component": "Portal",
+      "code": "C-PORTAL",
+      "group": "I",
+      "cases": [
+        {
+          "id": "C-PORTAL-05",
+          "checkpoint": "多实例 / 卸载",
+          "expected": "多个 Portal 内容互不影响；卸载或条件关闭后节点从目标容器移除，无残留空节点",
+          "keywords": [
+            "多层"
+          ]
+        }
+      ]
+    },
+    {
+      "component": "Floating",
+      "code": "C-FLOAT",
+      "group": "I",
+      "cases": [
+        {
+          "id": "C-FLOAT-02",
+          "checkpoint": "定位",
+          "expected": "相对 `anchor` 按 `placement` 定位；`matchWidth` 时面板最小宽度 = 锚点宽度并随 resize 更新；锚点为 null 时不崩溃（等待或隐藏）"
+        },
+        {
+          "id": "C-FLOAT-03",
+          "checkpoint": "翻转 / 平移",
+          "expected": "视口空间不足时垂直翻转、水平平移，面板始终在视口内；箭头（如有）重新指向锚点"
+        },
+        {
+          "id": "C-FLOAT-05",
+          "checkpoint": "关闭策略",
+          "expected": "`closeOnEscape`：Esc 关闭且只关最顶层；`closeOnOutside`：点击外部关闭、点面板与锚点内部不触发误关"
+        },
+        {
+          "id": "C-FLOAT-06",
+          "checkpoint": "焦点策略",
+          "expected": "`initialFocus=\"first\"` 聚焦面板内首个可聚焦元素；`\"panel\"` 聚焦面板；`\"none\"` 不移动焦点；`returnFocus` 为真时关闭后焦点回锚点，为假时不抢焦点"
+        },
+        {
+          "id": "C-FLOAT-08",
+          "checkpoint": "清理",
+          "expected": "关闭 / 卸载后 portal 节点、全局监听、动画帧全部清理；快速反复开关无残留面板",
+          "keywords": [
+            "恢复"
+          ]
+        }
+      ]
+    }
+  ]
+}
