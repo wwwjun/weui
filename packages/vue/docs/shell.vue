@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 文档站外壳：顶栏（logo / 站点导航 / 主题开关）+ 侧边目录（搜索过滤）+ 内容区。
+ * 文档站外壳：顶栏（logo / 返回总览 / 主题开关）+ 侧边目录（搜索过滤，唯一导航）+ 内容区。
  * 与 React 版 docs/shell.tsx 同构。
  */
 import { computed, ref } from "vue";
@@ -38,11 +38,8 @@ const filtered = computed(() => {
     <a class="doc-logo" href="#/">
       WeUI Vue <small>宋代美学 · Vue3 组件库</small>
     </a>
-    <nav class="doc-nav" aria-label="站点导航">
-      <a href="#/" :class="route === '' ? 'is-active' : ''">指南</a>
-      <a href="#/components" :class="route.startsWith('components') ? 'is-active' : ''">组件</a>
-    </nav>
     <div class="doc-header-right">
+      <a class="doc-github" href="../">生态总览</a>
       <a class="doc-github" href="https://github.com/wwwjun/weui" target="_blank" rel="noreferrer">GitHub</a>
       <Switch :model-value="dark" @update:model-value="onTheme">深色</Switch>
     </div>

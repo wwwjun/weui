@@ -28,7 +28,7 @@ weui/
 │   ├── check-consistency.mjs     # 三库一致性校验（样式单一来源 / 共享内核 / 导出集合 / 发布配置）
 │   ├── check-test-contract.mjs   # P0 契约测试覆盖扫描
 │   └── shared/                   # 构建脚本公共内核（entry / export / verify-css）
-├── site/hub/index.html           # 生态总览页（页内 iframe 切换各子站）
+├── site/hub/index.html           # 生态总览页（单层顶部导航，直达各子站）
 ├── .github/workflows/            # ci.yml · pages.yml · release.yml
 └── packages/
     ├── core/                     # @weui-skill/core

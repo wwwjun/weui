@@ -48,16 +48,6 @@ a:hover { text-decoration: underline; }
 .doc-logo:hover { text-decoration: none; }
 .doc-logo small { color: var(--color-text-muted); font-size: var(--text-xs); font-weight: var(--weight-regular); }
 
-.doc-nav { display: flex; align-items: center; gap: var(--space-sm); margin-left: var(--space-lg); }
-.doc-nav a {
-  padding: var(--space-xs) var(--space-sm);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  border-radius: var(--radius-sm);
-}
-.doc-nav a:hover { color: var(--color-text); text-decoration: none; background: var(--color-surface-muted); }
-.doc-nav a.is-active { color: var(--color-action); font-weight: var(--weight-medium); }
-
 .doc-header-right { margin-left: auto; display: flex; align-items: center; gap: var(--space-md); }
 .doc-github { color: var(--color-text-muted); font-size: var(--text-sm); }
 
@@ -275,7 +265,6 @@ table.doc-table {
 /* 响应式：窄屏隐藏侧栏（后续可加抽屉） */
 @media (max-width: 860px) {
   .doc-sidebar { display: none; }
-  .doc-nav { display: none; }
 }
 
 /* BackTop 容器内滚动 demo：外层 relative 包裹滚动区，按钮 absolute 覆盖在可视区右下 */

@@ -33,11 +33,8 @@
   <a class="doc-logo" href="#/">
     WeUI Svelte <small>宋代美学 · Svelte 5 组件库</small>
   </a>
-  <nav class="doc-nav" aria-label="站点导航">
-    <a href="#/" class={navCls(route === "")}>指南</a>
-    <a href="#/components" class={navCls(route.startsWith("components"))}>组件</a>
-  </nav>
   <div class="doc-header-right">
+    <a class="doc-github" href="../">生态总览</a>
     <a class="doc-github" href="https://github.com/wwwjun/weui" target="_blank" rel="noreferrer">
       GitHub
     </a>

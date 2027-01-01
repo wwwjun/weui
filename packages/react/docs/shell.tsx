@@ -86,11 +86,8 @@ export function DocShell({ route, children }: { route: string; children: ReactNo
         <a className="doc-logo" href="#/">
           WeUI React <small>宋代美学 · React 组件库</small>
         </a>
-        <nav className="doc-nav" aria-label="站点导航">
-          <a href="#/" className={route === "" ? "is-active" : ""}>指南</a>
-          <a href="#/components" className={route.startsWith("components") ? "is-active" : ""}>组件</a>
-        </nav>
         <div className="doc-header-right">
+          <a className="doc-github" href="../">生态总览</a>
           <a className="doc-github" href="https://github.com/wwwjun/weui" target="_blank" rel="noreferrer">
             GitHub
           </a>
