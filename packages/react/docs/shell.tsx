@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Switch, applyTheme, getTheme } from "../src/index";
 import { categories, componentMeta, allComponentIds } from "./registry";
 
@@ -79,6 +79,84 @@ function Sidebar({ route }: { route: string }) {
   );
 }
 
+const SITES = [
+  { id: "hub", name: "生态总览", desc: "规范包与全部站点入口" },
+  { id: "react", name: "WeUI React", desc: "React 组件库文档" },
+  { id: "vue", name: "WeUI Vue", desc: "Vue 3 组件库文档" },
+  { id: "svelte", name: "WeUI Svelte", desc: "Svelte 5 组件库文档" },
+  { id: "core", name: "WeUI Core", desc: "核心层 · 13 个纯逻辑模块" },
+  { id: "styles", name: "WeUI Styles", desc: "样式单一来源与实时预览" },
+] as const;
+
+type SiteId = (typeof SITES)[number]["id"];
+
+/** 切换到其它站点；在三个组件库之间切换时保留当前路由（同一组件页 / 指南页） */
+function siteHref(id: SiteId, current: SiteId, route: string) {
+  if (id === "hub") return "../";
+  if (id === current) return route ? `#/${route}` : "#/";
+  const hash = route && (id === "react" || id === "vue" || id === "svelte") ? `#/${route}` : "";
+  return `../${id}/${hash}`;
+}
+
+function SiteSwitcher({ route }: { route: string }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div className="doc-switcher" ref={rootRef}>
+      <button
+        type="button"
+        className="doc-switcher-btn"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="切换站点"
+        onClick={() => setOpen((v) => !v)}
+      >
+        站点<span className="doc-switcher-caret" aria-hidden="true">▾</span>
+      </button>
+      {open && (
+        <div className="doc-switcher-menu" role="menu" aria-label="切换站点">
+          {SITES.map((site) => {
+            const current = site.id === "react";
+            return (
+              <a
+                key={site.id}
+                role="menuitem"
+                href={siteHref(site.id, "react", route)}
+                className={`doc-switcher-item${current ? " is-current" : ""}`}
+                aria-current={current ? "page" : undefined}
+                onClick={() => setOpen(false)}
+              >
+                <span className="doc-switcher-name">
+                  {site.name}
+                  {current && <span className="doc-switcher-flag">当前</span>}
+                </span>
+                <span className="doc-switcher-desc">{site.desc}</span>
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function DocShell({ route, children }: { route: string; children: ReactNode }) {
   return (
     <>
@@ -87,7 +165,7 @@ export function DocShell({ route, children }: { route: string; children: ReactNo
           WeUI React <small>宋代美学 · React 组件库</small>
         </a>
         <div className="doc-header-right">
-          <a className="doc-github" href="../">生态总览</a>
+          <SiteSwitcher route={route} />
           <a className="doc-github" href="https://github.com/wwwjun/weui" target="_blank" rel="noreferrer">
             GitHub
           </a>

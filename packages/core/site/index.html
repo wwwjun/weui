@@ -71,7 +71,7 @@
     text-decoration: none; border-radius: var(--radius);
   }
   .nav a:hover { color: var(--text); background: var(--muted); }
-  .header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .header-right { margin-left: auto; align-self: center; display: flex; align-items: center; gap: 12px; }
   .pill {
     display: inline-flex; align-items: center; gap: 6px;
     font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
@@ -94,6 +94,37 @@
     color: var(--text-muted); font: 400 12px/1 var(--font-body); border-radius: var(--radius); cursor: pointer;
   }
   .icon-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+  /* 站点切换下拉 */
+  .site-switcher { position: relative; }
+  .site-switcher summary {
+    display: inline-flex; align-items: center; gap: 4px; list-style: none; cursor: pointer;
+  }
+  .site-switcher summary::-webkit-details-marker { display: none; }
+  .site-switcher summary .caret { font-size: 10px; line-height: 1; transition: transform .15s ease; }
+  .site-switcher[open] summary .caret { transform: rotate(180deg); }
+  .site-switcher-menu {
+    position: absolute; top: calc(100% + 8px); right: 0; z-index: 20;
+    min-width: 244px; padding: 4px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .16);
+  }
+  .site-switcher-menu a {
+    display: flex; flex-direction: column; gap: 1px;
+    padding: 8px 10px; border-radius: var(--radius); text-decoration: none; color: var(--text);
+  }
+  .site-switcher-menu a:hover { background: var(--muted); }
+  .site-switcher-menu a.is-current { background: var(--muted); }
+  .site-switcher-menu span {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 14px; line-height: 1.5;
+  }
+  .site-switcher-menu a.is-current span { color: var(--action); font-weight: 500; }
+  .site-switcher-menu small { font-size: 12px; line-height: 1.5; color: var(--text-muted); }
+  .site-switcher-menu i {
+    font-style: normal; font-size: 10px; line-height: 1.5; padding: 0 5px;
+    border: 1px solid currentColor; border-radius: 999px;
+  }
 
   main { max-width: 1040px; margin: 0 auto; padding: 0 32px; }
   section { padding: 72px 0 8px; }
@@ -221,6 +252,17 @@
         <a href="#start">快速开始</a>
       </nav>
       <div class="header-right">
+        <details class="site-switcher">
+          <summary class="icon-btn">站点 <span class="caret" aria-hidden="true">▾</span></summary>
+          <div class="site-switcher-menu">
+            <a href="../"><span>WeUI 生态总览</span><small>规范包与全部站点入口</small></a>
+            <a href="../react/"><span>WeUI React</span><small>React 组件库文档</small></a>
+            <a href="../vue/"><span>WeUI Vue</span><small>Vue 3 组件库文档</small></a>
+            <a href="../svelte/"><span>WeUI Svelte</span><small>Svelte 5 组件库文档</small></a>
+            <a href="../core/" class="is-current" aria-current="page"><span>WeUI Core <i>当前</i></span><small>核心层 · 13 个纯逻辑模块</small></a>
+            <a href="../styles/"><span>WeUI Styles</span><small>样式单一来源与实时预览</small></a>
+          </div>
+        </details>
         <a class="pill" href="https://github.com/wwwjun/weui/tree/main/packages/core" rel="noopener">@weui-skill/core</a>
         <button class="icon-btn" type="button" id="theme-toggle" aria-label="切换深浅色">深浅切换</button>
       </div>
@@ -422,6 +464,12 @@ applyTheme(<span class="k">"dark"</span>);
       var next = root.dataset.theme === "dark" ? "light" : "dark";
       root.dataset.theme = next;
       try { localStorage.setItem("weui-theme", next); } catch (e) {}
+    });
+
+    document.addEventListener("click", function (event) {
+      document.querySelectorAll("details.site-switcher[open]").forEach(function (el) {
+        if (!el.contains(event.target)) el.removeAttribute("open");
+      });
     });
   })();
 </script>

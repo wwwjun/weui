@@ -1,14 +1,53 @@
 <script setup lang="ts">
 /**
- * 文档站外壳：顶栏（logo / 返回总览 / 主题开关）+ 侧边目录（搜索过滤，唯一导航）+ 内容区。
+ * 文档站外壳：顶栏（logo / 站点切换下拉 / 主题开关）+ 侧边目录（搜索过滤，唯一导航）+ 内容区。
  * 与 React 版 docs/shell.tsx 同构。
  */
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import Switch from "../src/components/Switch/Switch.vue";
 import { applyTheme, getTheme } from "../src/index";
 import { categories, componentMeta } from "./registry";
 
-defineProps<{ route: string }>();
+const props = defineProps<{ route: string }>();
+
+const SITES = [
+  { id: "hub", name: "生态总览", desc: "规范包与全部站点入口" },
+  { id: "react", name: "WeUI React", desc: "React 组件库文档" },
+  { id: "vue", name: "WeUI Vue", desc: "Vue 3 组件库文档" },
+  { id: "svelte", name: "WeUI Svelte", desc: "Svelte 5 组件库文档" },
+  { id: "core", name: "WeUI Core", desc: "核心层 · 13 个纯逻辑模块" },
+  { id: "styles", name: "WeUI Styles", desc: "样式单一来源与实时预览" },
+] as const;
+
+type SiteId = (typeof SITES)[number]["id"];
+
+/** 切换到其它站点；在三个组件库之间切换时保留当前路由（同一组件页 / 指南页） */
+function siteHref(id: SiteId) {
+  if (id === "hub") return "../";
+  if (id === "vue") return props.route ? `#/${props.route}` : "#/";
+  const hash = props.route && (id === "react" || id === "svelte") ? `#/${props.route}` : "";
+  return `../${id}/${hash}`;
+}
+
+const switcherOpen = ref(false);
+const switcherEl = ref<HTMLElement | null>(null);
+
+function onDocPointerDown(event: MouseEvent) {
+  if (switcherOpen.value && switcherEl.value && !switcherEl.value.contains(event.target as Node)) {
+    switcherOpen.value = false;
+  }
+}
+function onDocKeyDown(event: KeyboardEvent) {
+  if (event.key === "Escape") switcherOpen.value = false;
+}
+onMounted(() => {
+  document.addEventListener("mousedown", onDocPointerDown);
+  document.addEventListener("keydown", onDocKeyDown);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener("mousedown", onDocPointerDown);
+  document.removeEventListener("keydown", onDocKeyDown);
+});
 
 const dark = ref(getTheme() === "dark");
 
@@ -39,7 +78,36 @@ const filtered = computed(() => {
       WeUI Vue <small>宋代美学 · Vue3 组件库</small>
     </a>
     <div class="doc-header-right">
-      <a class="doc-github" href="../">生态总览</a>
+      <div class="doc-switcher" ref="switcherEl">
+        <button
+          type="button"
+          class="doc-switcher-btn"
+          aria-haspopup="menu"
+          :aria-expanded="switcherOpen"
+          aria-label="切换站点"
+          @click="switcherOpen = !switcherOpen"
+        >
+          站点<span class="doc-switcher-caret" aria-hidden="true">▾</span>
+        </button>
+        <div v-if="switcherOpen" class="doc-switcher-menu" role="menu" aria-label="切换站点">
+          <a
+            v-for="site in SITES"
+            :key="site.id"
+            role="menuitem"
+            :href="siteHref(site.id)"
+            class="doc-switcher-item"
+            :class="{ 'is-current': site.id === 'vue' }"
+            :aria-current="site.id === 'vue' ? 'page' : undefined"
+            @click="switcherOpen = false"
+          >
+            <span class="doc-switcher-name">
+              {{ site.name }}
+              <span v-if="site.id === 'vue'" class="doc-switcher-flag">当前</span>
+            </span>
+            <span class="doc-switcher-desc">{{ site.desc }}</span>
+          </a>
+        </div>
+      </div>
       <a class="doc-github" href="https://github.com/wwwjun/weui" target="_blank" rel="noreferrer">GitHub</a>
       <Switch :model-value="dark" @update:model-value="onTheme">深色</Switch>
     </div>
