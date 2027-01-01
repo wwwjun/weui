@@ -139,12 +139,18 @@ describe("Layout", () => {
     expect(screen.getByText("页脚")).toHaveClass("ax-layout__footer");
   });
 
-  it("子级含 Sider 时自动切换为横向骨架", () => {
+  it("骨架方向：子级含 Sider 时自动切换为横向骨架（Content 在右）", () => {
     render(LayoutHarness, { props: { sider: true, content: true } });
     expect(screen.getByText("内容").closest(".ax-layout")).toHaveClass("ax-layout--has-sider");
+    // 横向骨架：Sider 在 Content 之前（视觉上 Content 在右）
+    const root = screen.getByText("内容").closest(".ax-layout")!;
+    const children = [...root.children];
+    expect(children.findIndex((n) => n.tagName.toLowerCase() === "aside")).toBeLessThan(
+      children.findIndex((n) => n.tagName.toLowerCase() === "main"),
+    );
   });
 
-  it("无 Sider 时不加横向骨架类；hasSider 显式覆盖", () => {
+  it("骨架方向：无 Sider 时纵向堆叠（不加横向骨架类）；hasSider 显式覆盖", () => {
     render(LayoutHarness, { props: { content: true } });
     expect(screen.getByText("纯内容").closest(".ax-layout")).not.toHaveClass("ax-layout--has-sider");
 

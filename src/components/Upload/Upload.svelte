@@ -146,7 +146,7 @@
               <Icon name="warning" size="sm" />
               {item.reason ?? "上传失败"}
               {#if onRetry}
-                <button type="button" class="ax-upload__retry" onclick={() => onRetry(item)}>
+                <button type="button" class="ax-upload__retry" disabled={disabled} onclick={() => onRetry(item)}>
                   重试
                 </button>
               {/if}

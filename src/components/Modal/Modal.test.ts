@@ -43,7 +43,7 @@ describe("Modal", () => {
     render(Harness, { props: { mode: "modal", confirm: true, onOk: vi.fn(), onCancel } });
     await user.click(screen.getByRole("button", { name: "打开" }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    // 焦点锁定：打开后焦点在面板内
+    // 焦点移入面板（首个可聚焦元素或面板本身），不停留在背景页面
     const dialog = screen.getByRole("dialog");
     expect(dialog.contains(document.activeElement)).toBe(true);
     await user.keyboard("{Escape}");
@@ -89,5 +89,29 @@ describe("Modal", () => {
     // body 没有被加滚动锁样式
     expect(document.body.style.overflow).toBe("");
     host.remove();
+  });
+});
+
+describe("Modal 焦点陷阱", () => {
+  it("焦点陷阱：Tab 在面板内首尾循环；焦点移到背景被拉回，不逃出面板", async () => {
+    const user = userEvent.setup();
+    render(Harness, {
+      props: { mode: "modal", footerLabel: "甲", },
+    });
+    await user.click(screen.getByRole("button", { name: "打开" }));
+    const dialog = screen.getByRole("dialog");
+    // 打开后焦点已移入面板
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    // 焦点移到背景元素：focusin 拉回面板内
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    outside.focus();
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    // Tab 循环：从面板末尾 Tab 回面板内（不逃到背景）
+    const buttons = [...dialog.querySelectorAll("button")];
+    buttons[buttons.length - 1]!.focus();
+    await user.tab();
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    outside.remove();
   });
 });

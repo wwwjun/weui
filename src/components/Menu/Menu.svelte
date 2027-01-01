@@ -52,6 +52,20 @@
   function isDivider(entry: MenuEntry): entry is MenuDivider {
     return (entry as MenuDivider).type === "divider";
   }
+
+  /** 深度优先找首个可聚焦项 key（跳过 divider / group 自身 / disabled） */
+  function firstRovingKey(entries: MenuEntry[]): string | null {
+    for (const entry of entries) {
+      if (isDivider(entry)) continue;
+      if (isGroup(entry)) {
+        const key = firstRovingKey(entry.children);
+        if (key) return key;
+        continue;
+      }
+      if (!entry.disabled) return entry.key;
+    }
+    return null;
+  }
 </script>
 
 <script lang="ts">
@@ -81,6 +95,9 @@
 
   let subOpenKey = $state<string | null>(null);
   let inlineOpenKeys = $state<string[]>([]);
+  /** roving tabindex 当前停靠项 key：初始为首个非 disabled 项 */
+  // svelte-ignore state_referenced_locally
+  let rovingKey = $state<string | null>(firstRovingKey(items));
   /** 触发器元素注册表：Floating 锚点按 key 取 */
   const subTriggerRefs = new Map<string, HTMLElement>();
   /** 悬停开合的延迟关闭计时器：从触发器移到面板的间隙内不闪关 */
@@ -91,6 +108,10 @@
   const roving = new RovingFocus({
     itemSelector: ".ax-menu__item",
     orientation: mode === "horizontal" ? "horizontal" : "vertical",
+    // roving tabindex 单停靠点：漫游落点回写 state，渲染时只有当前项 tabIndex=0
+    onMove: (_index, item) => {
+      rovingKey = (item as HTMLElement).dataset.menuKey ?? null;
+    },
   });
 
   // 选中项的全部父级 key：父菜单展示激活样式
@@ -189,6 +210,8 @@
       class={itemClsOf(item)}
       style={indentStyleOf(depth)}
       disabled={item.disabled}
+      data-menu-key={item.key}
+      tabindex={item.disabled ? -1 : rovingKey === item.key ? 0 : -1}
       aria-haspopup={item.children && !isInlineExpand(depth) ? "menu" : undefined}
       aria-expanded={item.children ? isExpanded(item, depth) : undefined}
       {...(item.children && !isInlineExpand(depth) ? { "@attach": registerTrigger(item.key) } : {})}

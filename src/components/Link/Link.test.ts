@@ -33,3 +33,16 @@ describe("Link", () => {
     expect(onclick).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Link 键盘与语义", () => {
+  it("键盘与语义：原生 a 可 Tab 聚焦、Enter 触发点击", async () => {
+    const onclick = vi.fn((e: MouseEvent) => e.preventDefault());
+    render(Harness, { props: { href: "/help", text: "帮助文档", onclick } });
+    const link = screen.getByRole("link", { name: "帮助文档" });
+    expect(link.tagName.toLowerCase()).toBe("a");
+    link.focus();
+    expect(document.activeElement).toBe(link);
+    await userEvent.keyboard("{Enter}");
+    expect(onclick).toHaveBeenCalledTimes(1);
+  });
+});

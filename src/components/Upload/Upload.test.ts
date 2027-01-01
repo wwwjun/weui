@@ -98,3 +98,26 @@ describe("Upload", () => {
     expect(document.body).toHaveTextContent("拖入.png");
   });
 });
+
+describe("Upload disabled", () => {
+  it("disabled：按钮禁用、拖拽区不接受拖入、重试不可点、不触发任何回调", () => {
+    const onPick = vi.fn();
+    const onRetry = vi.fn();
+    const fileList = [{ key: "1", name: "残卷.jpg", status: "error" as const, reason: "超限" }];
+    render(Upload, { props: { disabled: true, fileList, onPick, onRetry } });
+    // 选择文件按钮禁用
+    const input = document.querySelector<HTMLInputElement>(".ax-upload__input")!;
+    expect(input).toBeDisabled();
+    // 拖拽区不接受拖入
+    const drop = document.querySelector(".ax-upload__drop")!;
+    const dropEvent = new Event("drop", { bubbles: true, cancelable: true });
+    Object.defineProperty(dropEvent, "dataTransfer", { value: { files: fileListFrom([new File(["x"], "新作.pdf")]) } });
+    fireEvent(drop, dropEvent);
+    expect(onPick).not.toHaveBeenCalled();
+    expect(screen.queryByText("新作.pdf")).toBeNull();
+    // 重试不可点
+    const retry = screen.getByRole("button", { name: "重试" });
+    expect(retry).toBeDisabled();
+    expect(onRetry).not.toHaveBeenCalled();
+  });
+});
