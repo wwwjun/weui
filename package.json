@@ -1,7 +1,8 @@
 {
   "name": "@weui-skill/core",
   "version": "0.1.0",
-  "description": "WeUI-skill 框架无关核心层：主题、日期、浮层定位/焦点/滚动锁、类名拼接等 React / Vue / Svelte 三库共享逻辑",
+  "description": "WeUI-skill 框架无关核心层：主题、日期、浮层定位/焦点/滚动锁、类名拼接等 React / Vue / Svelte 三库共享逻辑；在线文档：https://wwwjun.github.io/WeUI-skill/core/",
+  "homepage": "https://wwwjun.github.io/WeUI-skill/core/",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
