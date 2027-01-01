@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-style="song-aesthetic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WeUI-styles · 规范样式单一来源</title>
+<meta name="description" content="@weui-skill/styles：WeUI-skill 三库（React / Vue / Svelte）的样式单一来源——65 个组件 CSS、base、recipes、tokens 与生成主题，改一处同步三库。">
+<meta name="color-scheme" content="light dark">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem("weui-theme");
+      var mode = stored === "light" || stored === "dark" ? stored
+        : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = mode;
+      var style = localStorage.getItem("weui-site-style");
+      if (style === "minimal" || style === "song-aesthetic") {
+        document.documentElement.dataset.style = style;
+      }
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="page.css">
+<!-- 主题文件由脚本切换：themes/song-aesthetic.css 或 themes/minimal.css（由 tokens + recipes 生成） -->
+<link rel="stylesheet" id="theme-css" href="themes/song-aesthetic.css">
+</head>
+<body>
+  <header class="page-header">
+    <div class="page-header-inner">
+      <span class="brand">WeUI-styles <small>@weui-skill/styles</small></span>
+      <nav class="page-nav" aria-label="页内导航">
+        <a href="#usage">使用方式</a>
+        <a href="#preview">实时预览</a>
+        <a href="#tokens">Token</a>
+        <a href="#components">组件</a>
+      </nav>
+      <div class="header-tools">
+        <div class="seg" role="group" aria-label="切换风格">
+          <button type="button" data-style-btn="song-aesthetic" class="is-active">宋代美学</button>
+          <button type="button" data-style-btn="minimal">极简主义</button>
+        </div>
+        <button type="button" class="ghost-btn" id="theme-toggle" aria-label="切换深浅色">深浅切换</button>
+        <a class="ghost-btn" href="https://wwwjun.github.io/WeUI-skill/">← 生态总览</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="简介">
+      <p class="kicker">@weui-skill/styles · Single Source of Truth</p>
+      <h1>规范样式，<br>只有一份来源</h1>
+      <p class="lead">{{COMPONENT_COUNT}} 个组件 CSS（<code>ax-</code> BEM）、<code>base</code>、<code>recipes</code>、<code>tokens</code> 与生成主题全部收口在本包；React / Vue / Svelte 三库的样式资产由 <code>scripts/sync-styles.mjs</code> 从本包生成，视觉永远同源。</p>
+      <div class="hero-actions">
+        <a class="ax-button ax-button--primary ax-button--md" href="#preview"><span class="ax-button__label">查看实时预览</span></a>
+        <a class="ax-button ax-button--md" href="#components"><span class="ax-button__label">浏览 {{COMPONENT_COUNT}} 个组件</span></a>
+        <a class="ax-button ax-button--ghost ax-button--md" href="https://github.com/wwwjun/WeUI-skill" rel="noopener"><span class="ax-button__label">规范包 WeUI-skill →</span></a>
+      </div>
+      <div class="stats" role="list">
+        <div class="stat" role="listitem"><b>{{COMPONENT_COUNT}}</b><span>组件 CSS（ax- BEM）</span></div>
+        <div class="stat" role="listitem"><b>{{IMPORT_COUNT}}</b><span>style.css 全量入口 @import</span></div>
+        <div class="stat" role="listitem"><b>{{STYLE_COUNT}}</b><span>套自包含主题风格</span></div>
+        <div class="stat" role="listitem"><b>3</b><span>组件库同步消费</span></div>
+      </div>
+    </section>
+
+    <section id="usage" aria-labelledby="usage-title">
+      <div class="section-head">
+        <p class="kicker">Workflow</p>
+        <h2 id="usage-title">改样式只改本包</h2>
+        <p>组件 CSS 只引用语义 token 与主题里的组件变量，不写具体色值；<code>tokens/</code> 固化每套风格的 token，<code>recipes/</code> 承载组件变量，<code>themes/</code> 由生成器产出。</p>
+      </div>
+      <div class="usage">
+        <div>
+          <p>本包与三库的分工：本包是唯一权威源，三库保留同名相对路径的副本；<code>sync-styles.mjs --check</code> 与各库 <code>npm run verify</code> 会校验新鲜度，库内样式漂移立即报错。</p>
+          <table class="map-table">
+            <thead><tr><th>目录 / 文件</th><th>说明</th><th>库内落点</th></tr></thead>
+            <tbody>
+              <tr><td>components/**</td><td>组件 CSS（ax- BEM）</td><td>src/components/**</td></tr>
+              <tr><td>base.css</td><td>焦点环、点击区外扩、视觉隐藏</td><td>src/styles/base.css</td></tr>
+              <tr><td>style.css</td><td>全量入口（{{IMPORT_COUNT}} 条 @import）</td><td>src/styles/style.css</td></tr>
+              <tr><td>recipes/*.css</td><td>每风格的组件变量</td><td>src/styles/recipes/</td></tr>
+              <tr><td>tokens/*/theme.css</td><td>每风格 token</td><td>tokens/</td></tr>
+              <tr><td>themes/*.css</td><td>由 tokens + recipes 生成</td><td>src/styles/themes/</td></tr>
+              <tr><td>docs.css</td><td>三库文档站共用排版</td><td>docs/docs.css</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+<pre><span class="c"># 1. 生成两套主题（tokens + recipes → themes）</span>
+<span class="k">node</span> scripts/build-themes.mjs
+
+<span class="c"># 2. 同步到 React / Vue / Svelte 三库</span>
+<span class="k">node</span> scripts/sync-styles.mjs
+
+<span class="c"># 3. 只比对，退出码 1 = 有差异</span>
+<span class="k">node</span> scripts/sync-styles.mjs --check</pre>
+          <p style="margin-top: var(--space-sm);">新增组件：在 <code>components/</code> 放 CSS → 在 <code>style.css</code> 登记 <code>@import</code> → 运行同步脚本。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="preview" aria-labelledby="preview-title">
+      <div class="section-head">
+        <p class="kicker">Live Preview</p>
+        <h2 id="preview-title">实时预览</h2>
+        <p>下面所有示例都直接使用本包真实组件 CSS 与当前主题文件渲染；切换右上角风格与深浅，整页（含以下组件）同步变化。</p>
+      </div>
+      <div class="preview">
+        <div class="preview-bar">
+          <span>当前主题：<code id="preview-theme-label">themes/song-aesthetic.css</code></span>
+          <span>组件样式：<code>style.css</code> · 页面排版：<code>page.css</code></span>
+        </div>
+        <div class="preview-grid">
+          <div class="demo wide">
+            <div class="demo-title"><strong>Button</strong><span>ax-button · 主 / 次 / 文字 / 危险 / 虚线</span></div>
+            <div class="demo-row">
+              <button class="ax-button ax-button--primary ax-button--md" type="button"><span class="ax-button__label">保存</span></button>
+              <button class="ax-button ax-button--md" type="button"><span class="ax-button__label">取消</span></button>
+              <button class="ax-button ax-button--ghost ax-button--md" type="button"><span class="ax-button__label">文字按钮</span></button>
+              <button class="ax-button ax-button--danger ax-button--md" type="button"><span class="ax-button__label">删除</span></button>
+              <button class="ax-button ax-button--dashed ax-button--md" type="button"><span class="ax-button__label">添加一项</span></button>
+            </div>
+            <div class="demo-row" style="margin-top: var(--space-md);">
+              <button class="ax-button ax-button--sm" type="button"><span class="ax-button__label">小</span></button>
+              <button class="ax-button ax-button--md" type="button"><span class="ax-button__label">中</span></button>
+              <button class="ax-button ax-button--lg" type="button"><span class="ax-button__label">大</span></button>
+              <button class="ax-button ax-button--md" type="button" disabled><span class="ax-button__label">已禁用</span></button>
+              <button class="ax-button ax-button--primary ax-button--md is-loading" type="button" disabled>
+                <span class="ax-button__spinner" aria-hidden="true"><span class="ax-spinner ax-spinner--sm"></span></span>
+                <span class="ax-button__label">提交中</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="demo">
+            <div class="demo-title"><strong>Tag</strong><span>ax-tag · outline / soft / solid</span></div>
+            <div class="demo-row">
+              <span class="ax-tag ax-tag--outline"><span class="ax-tag__label">描边</span></span>
+              <span class="ax-tag ax-tag--soft"><span class="ax-tag__label">弱化</span><span class="ax-tag__count">12</span></span>
+              <span class="ax-tag ax-tag--solid"><span class="ax-tag__label">实心</span></span>
+              <span class="ax-tag ax-tag--outline"><span class="ax-tag__label">可筛选</span><span class="ax-tag__count">8</span></span>
+            </div>
+            <p class="demo-note">同屏最多使用两种变体；计数为 0 时整个标签不渲染。</p>
+          </div>
+
+          <div class="demo">
+            <div class="demo-title"><strong>Badge · Avatar · Kbd · Link</strong><span>小件组合</span></div>
+            <div class="demo-row" style="gap: var(--space-lg);">
+              <span class="ax-badge ax-badge--inline"><span class="ax-badge__count">8</span></span>
+              <span class="ax-badge">
+                <span class="ax-avatar ax-avatar--md"><span class="ax-avatar__initial">苏</span></span>
+                <span class="ax-badge__dot" role="img" aria-label="有新内容"></span>
+              </span>
+              <span class="ax-avatar-group">
+                <span class="ax-avatar ax-avatar--sm"><span class="ax-avatar__initial">郭</span></span>
+                <span class="ax-avatar ax-avatar--sm"><span class="ax-avatar__initial">范</span></span>
+                <span class="ax-avatar ax-avatar--sm ax-avatar--more"><span class="ax-avatar__initial">+3</span></span>
+              </span>
+              <span><kbd class="ax-kbd">⌘</kbd> <kbd class="ax-kbd">K</kbd></span>
+              <a class="ax-link" href="#preview">正文链接</a>
+              <a class="ax-link ax-link--standalone" href="#preview">独立链接<span class="ax-link__arrow" aria-hidden="true">→</span></a>
+            </div>
+          </div>
+
+          <div class="demo wide">
+            <div class="demo-title"><strong>Alert</strong><span>ax-alert · info / success / warning / danger</span></div>
+            <div class="demo-col">
+              <div class="ax-alert ax-alert--info" role="status">
+                <svg class="ax-icon ax-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg>
+                <div class="ax-alert__content"><div class="ax-alert__title">提示</div><div class="ax-alert__body">深浅模式只切换 token 值，不改布局、间距、字号与结构。</div></div>
+              </div>
+              <div class="ax-alert ax-alert--success" role="status">
+                <svg class="ax-icon ax-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>
+                <div class="ax-alert__content"><div class="ax-alert__title">保存成功</div><div class="ax-alert__body">变更已写入草稿，可继续编辑。</div></div>
+              </div>
+              <div class="ax-alert ax-alert--warning" role="status">
+                <svg class="ax-icon ax-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>
+                <div class="ax-alert__content"><div class="ax-alert__title">样式包有新版本</div><div class="ax-alert__body">同步前请先运行 build-themes 生成主题文件。</div></div>
+              </div>
+              <div class="ax-alert ax-alert--danger" role="alert">
+                <svg class="ax-icon ax-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+                <div class="ax-alert__content"><div class="ax-alert__title">校验未通过</div><div class="ax-alert__body">库内样式与规范包不一致，请运行 sync-styles 重新同步。</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo">
+            <div class="demo-title"><strong>Field + Input</strong><span>ax-field · ax-input</span></div>
+            <div class="demo-col">
+              <div class="ax-field">
+                <label class="ax-field__label" for="demo-name">姓名</label>
+                <div class="ax-field__row">
+                  <div class="ax-input-wrap ax-input-wrap--md">
+                    <input id="demo-name" class="ax-input ax-input--md" placeholder="请输入姓名" value="苏轼">
+                  </div>
+                </div>
+                <p class="ax-field__message">下划线形态 · 辅助说明</p>
+              </div>
+              <div class="ax-field">
+                <label class="ax-field__label" for="demo-email">邮箱 <span class="ax-field__required" aria-hidden="true">*</span></label>
+                <div class="ax-field__row">
+                  <div class="ax-input-wrap ax-input-wrap--md">
+                    <input id="demo-email" class="ax-input ax-input--md" value="not-an-email" aria-invalid="true" aria-describedby="demo-email-error">
+                  </div>
+                </div>
+                <p class="ax-field__message ax-field__message--error" id="demo-email-error">请输入有效的邮箱地址</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo">
+            <div class="demo-title"><strong>Switch · Check · Spinner</strong><span>ax-switch · ax-check · ax-spinner</span></div>
+            <div class="demo-col">
+              <div class="demo-row" style="gap: var(--space-lg);">
+                <label class="ax-switch">
+                  <input type="checkbox" role="switch" class="ax-switch__input" checked>
+                  <span class="ax-switch__track" aria-hidden="true"><span class="ax-switch__knob"></span></span>
+                  <span class="ax-switch__label">接收更新通知</span>
+                </label>
+                <label class="ax-switch">
+                  <input type="checkbox" role="switch" class="ax-switch__input">
+                  <span class="ax-switch__track" aria-hidden="true"><span class="ax-switch__knob"></span></span>
+                  <span class="ax-switch__label">自动同步</span>
+                </label>
+              </div>
+              <div class="demo-row" style="gap: var(--space-lg);">
+                <label class="ax-check ax-check--checkbox"><input type="checkbox" class="ax-check__input" checked><span class="ax-check__label">记住登录状态</span></label>
+                <label class="ax-check ax-check--checkbox"><input type="checkbox" class="ax-check__input"><span class="ax-check__label">同时生成主题</span></label>
+              </div>
+              <div class="demo-row" style="gap: var(--space-lg);">
+                <label class="ax-check ax-check--radio"><input type="radio" name="demo-radio" class="ax-check__input" checked><span class="ax-check__label">宋代美学</span></label>
+                <label class="ax-check ax-check--radio"><input type="radio" name="demo-radio" class="ax-check__input"><span class="ax-check__label">极简主义</span></label>
+                <span class="ax-spinner" aria-hidden="true"></span>
+                <span class="ax-spinner ax-spinner--sm" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo wide">
+            <div class="demo-title"><strong>Card · Divider</strong><span>ax-card · ax-divider</span></div>
+            <div class="demo-row" style="align-items: flex-start; gap: var(--space-md);">
+              <div class="ax-card" style="max-width: 360px;">
+                <div class="ax-card__body">
+                  <div class="ax-card__head">
+                    <h3 class="ax-card__title">林泉高致</h3>
+                    <div class="ax-card__extra">宋 · 郭熙</div>
+                  </div>
+                  <div class="ax-card__text">山水有可行者，有可望者，有可游者，有可居者。样式只引用语义 token，换风格只换主题文件。</div>
+                  <div class="ax-card__actions">
+                    <button class="ax-button ax-button--primary ax-button--sm" type="button"><span class="ax-button__label">查看</span></button>
+                    <button class="ax-button ax-button--sm" type="button"><span class="ax-button__label">收藏</span></button>
+                  </div>
+                </div>
+              </div>
+              <div style="flex: 1; min-width: 200px;">
+                <div class="ax-divider"></div>
+                <div class="ax-divider" style="margin-top: var(--space-md);"><span class="ax-divider__text">分节标题</span></div>
+                <div class="ax-divider ax-divider--dashed" style="margin-top: var(--space-md);"></div>
+                <p class="demo-note">1px 细线，只引用 <code>--color-border</code>；虚线变体与带文字变体同源。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tokens" aria-labelledby="tokens-title">
+      <div class="section-head">
+        <p class="kicker">Design Tokens</p>
+        <h2 id="tokens-title">Token 表</h2>
+        <p>以下由脚本直接从 <code>tokens/&lt;风格&gt;/theme.css</code> 解析生成（浅色 <code>:root</code> 与深色 <code>[data-theme="dark"]</code>），随上方风格切换同步显示。</p>
+      </div>
+      <!--TOKEN_TABLES-->
+    </section>
+
+    <section id="components" aria-labelledby="components-title">
+      <div class="section-head">
+        <p class="kicker">Components</p>
+        <h2 id="components-title">{{COMPONENT_COUNT}} 个组件 CSS</h2>
+        <p>每个组件一个目录（可含多份 CSS，如 DatePicker 含面板与区间面板）；卡片摘要是 CSS 首行注释，点击可直接查看该组件源码。</p>
+      </div>
+      <!--COMPONENT_LIST-->
+    </section>
+
+    <section aria-labelledby="eco-title">
+      <div class="section-head">
+        <p class="kicker">Ecosystem</p>
+        <h2 id="eco-title">WeUI 生态</h2>
+        <p>本包是三库样式的唯一来源；全部项目的在线站点都可在总览页切换。</p>
+      </div>
+      <div class="eco">
+        <a href="https://wwwjun.github.io/WeUI-skill/"><b>WeUI 生态总览</b><span>规范包、三库文档、核心层与样式包总入口</span><em>总览页 →</em></a>
+        <a href="https://wwwjun.github.io/WeUI-skill/core/"><b>WeUI Core</b><span>框架无关核心层 · 13 模块纯逻辑</span><em>核心层 →</em></a>
+        <a href="https://wwwjun.github.io/WeUI-react/"><b>WeUI React</b><span>React 组件库在线文档</span><em>文档站 →</em></a>
+        <a href="https://wwwjun.github.io/WeUI-vue/"><b>WeUI Vue</b><span>Vue3 组件库在线文档</span><em>文档站 →</em></a>
+        <a href="https://wwwjun.github.io/WeUI-svelte/"><b>WeUI Svelte</b><span>Svelte 5 组件库在线文档</span><em>文档站 →</em></a>
+        <a href="https://github.com/wwwjun/WeUI-skill" rel="noopener"><b>WeUI-skill 仓库</b><span>平台中立设计规范 · GitHub</span><em>GitHub →</em></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>@weui-skill/styles · 0.1.0</span>
+    <a href="https://wwwjun.github.io/WeUI-skill/">生态总览</a>
+    <span class="spacer"></span>
+    <span>样式单一来源 · 改一处同步三库</span>
+  </footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var themeLink = document.getElementById("theme-css");
+    var label = document.getElementById("preview-theme-label");
+    var STYLE_NAMES = { "song-aesthetic": "宋代美学", "minimal": "极简主义" };
+
+    function applyStyle(style) {
+      if (!STYLE_NAMES[style]) style = "song-aesthetic";
+      root.dataset.style = style;
+      themeLink.href = "themes/" + style + ".css";
+      if (label) label.textContent = "themes/" + style + ".css";
+      document.querySelectorAll("[data-style-btn]").forEach(function (btn) {
+        var active = btn.getAttribute("data-style-btn") === style;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      document.querySelectorAll("[data-style-panel]").forEach(function (panel) {
+        panel.hidden = panel.getAttribute("data-style-panel") !== style;
+      });
+      try { localStorage.setItem("weui-site-style", style); } catch (e) {}
+    }
+
+    document.querySelectorAll("[data-style-btn]").forEach(function (btn) {
+      btn.addEventListener("click", function () { applyStyle(btn.getAttribute("data-style-btn")); });
+    });
+
+    document.getElementById("theme-toggle").addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("weui-theme", next); } catch (e) {}
+    });
+
+    applyStyle(root.dataset.style || "song-aesthetic");
+  })();
+</script>
+</body>
+</html>

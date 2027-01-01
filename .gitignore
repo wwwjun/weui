@@ -1,5 +1,7 @@
 # 由 scripts/build-themes.mjs 生成，不手改
 themes/*.css
+# 由 scripts/build-site.mjs 生成，不手改（仅根目录 site/，模板在 scripts/site/ 需入库）
+/site/
 .DS_Store
 
 # 发布 prepack 改写备份（勿提交）
