@@ -118,7 +118,7 @@ npm run verify -w @weui-skill/vue        # 组件样式校验
 npm run dev -w @weui-skill/vue           # 开发预览（dev/ playground）
 npm run docs -w @weui-skill/vue          # 文档站本地开发
 npm run docs:build -w @weui-skill/vue    # 文档站构建到 docs/dist/
-npm run typecheck -w @weui-skill/vue     # 类型检查（vue-tsc，当前有既有类型错误待修）
+npm run typecheck -w @weui-skill/vue     # 类型检查（vue-tsc）
 npm run test -w @weui-skill/vue          # 单元测试
 npm run build -w @weui-skill/vue         # 构建、生成类型声明并自检入口
 npm run check:on-demand -w @weui-skill/vue  # 按需引入链路回归

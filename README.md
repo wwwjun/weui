@@ -49,7 +49,7 @@ weui/
 npm install              # 根目录一次安装全部 workspace（core 的 prepare 会自动构建）
 
 npm run verify           # 生成主题 → 一致性校验 → 规范校验 → 三库样式校验
-npm run typecheck        # core / react / svelte 类型检查（Vue 单独见下）
+npm run typecheck        # core / react / vue / svelte 类型检查
 npm run test             # core / react / vue / svelte 全部单测
 npm run build            # 构建 core 与三库（含类型声明、按需入口与入口自检）
 npm run site             # 构建聚合站点到 site/dist/（默认站点根路径 /weui/）
@@ -67,8 +67,6 @@ npm run docs:build -w @weui-skill/vue      # 构建 Vue 文档站到 packages/vu
 npm run verify -w weui-skill               # 规范包校验（等价 npx weui-skill verify）
 npm run verify:contract                    # P0 契约测试覆盖扫描
 ```
-
-> 已知问题：`npm run typecheck:vue` 仍有 19 个既有类型错误（`Notification` / `Popconfirm` 的 `defineModel` 重载、部分测试回调签名等，合并前已存在），因此根 `typecheck` 暂不包含 Vue；其余三包与全部单测均通过。
 
 ## 站点构建与部署
 

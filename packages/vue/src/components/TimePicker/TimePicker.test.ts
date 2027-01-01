@@ -79,7 +79,7 @@ describe("TimePicker", () => {
         return () =>
           h(TimePicker, {
             value: "08:30",
-            "onUpdate:value": (v: string) => updateLog.push(v),
+            "onUpdate:value": (v: string | undefined) => updateLog.push(v ?? ""),
             onChange: () => {},
           });
       },

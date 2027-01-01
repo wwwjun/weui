@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/vue";
+import { render, screen } from "@testing-library/vue";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { computed, defineComponent, h, nextTick, ref, Teleport, type PropType } from "vue";
@@ -204,7 +204,6 @@ describe("Floating", () => {
           anchor: anchor,
           panel,
           onClose: () => innerClose(),
-          role: undefined,
           layer: "overlay",
           initialFocus: "first",
         });
@@ -270,6 +269,7 @@ describe("Floating", () => {
 
     render(Outer);
     const outer = screen.getByRole("dialog", { name: "外层" });
+    expect(outer).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "打开内层" }));
     const inner = screen.getByRole("dialog", { name: "内层" });
     expect(inner).toBeInTheDocument();

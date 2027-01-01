@@ -37,7 +37,7 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>();
 
 const attrs = useAttrs();
 
-const model = defineModel<boolean>("open", { default: undefined });
+const model = defineModel<boolean | undefined>("open", { default: undefined });
 const innerOpen = ref(props.defaultOpen);
 const open = computed(() => model.value ?? innerOpen.value);
 

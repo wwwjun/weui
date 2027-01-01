@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<NotificationProps>(), { type: "success", 
 const emit = defineEmits<{ close: [] }>();
 
 const attrs = useAttrs();
-const model = defineModel<boolean>("open", { default: undefined });
+const model = defineModel<boolean | undefined>("open", { default: undefined });
 const innerOpen = ref(props.defaultOpen);
 const open = computed(() => model.value ?? innerOpen.value);
 

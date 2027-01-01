@@ -144,7 +144,7 @@ describe("Select", () => {
           h(Select, {
             options: props.options,
             value: ["song"],
-            "onUpdate:value": (v: string[]) => log.push(v),
+            "onUpdate:value": (v: string[] | undefined) => log.push(v ?? []),
           });
       },
       components: { Select },

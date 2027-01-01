@@ -40,7 +40,7 @@ describe("TreeSelect", () => {
       setup() {
         const v = ref<string | undefined>("guo");
         setOuter = (x: string) => (v.value = x);
-        return () => h(TreeSelect, { data, value: v.value, "onUpdate:value": (x: string) => (v.value = x) });
+        return () => h(TreeSelect, { data, value: v.value, "onUpdate:value": (x: string | undefined) => (v.value = x) });
       },
     });
     render(Parent);

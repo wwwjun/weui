@@ -29,7 +29,7 @@ const ControlledHost = defineComponent({
         {
           title: "确认删除？",
           open: true,
-          "onUpdate:open": (v: boolean) => emit("update:open", v),
+          "onUpdate:open": (v: boolean | undefined) => emit("update:open", v),
           onConfirm: () => emit("confirm"),
         },
         { trigger: ({ toggle }: { toggle: () => void }) => h("button", { type: "button", onClick: toggle }, "删除") },

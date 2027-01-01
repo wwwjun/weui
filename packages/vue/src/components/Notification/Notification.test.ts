@@ -11,12 +11,13 @@ describe("Notification", () => {
   });
 
   it("右上堆叠容器：渲染进共享 host，多条堆叠", () => {
-    render(Notification, { props: { defaultOpen: true, title: "通知一" } });
-    render(Notification, { props: { defaultOpen: true, title: "通知二" } });
+    render(Notification, { props: { defaultOpen: true }, slots: { title: () => "通知一" } });
+    render(Notification, { props: { defaultOpen: true }, slots: { title: () => "通知二" } });
     const host = document.getElementById("ax-notification-stack");
     expect(host).not.toBeNull();
-    expect(screen.getByRole("status", { name: "通知一" })).toBeInTheDocument();
-    expect(screen.getByRole("status", { name: "通知二" })).toBeInTheDocument();
+    expect(screen.getByText("通知一")).toBeInTheDocument();
+    expect(screen.getByText("通知二")).toBeInTheDocument();
+    expect(screen.getAllByRole("status")).toHaveLength(2);
     expect(host!.childElementCount).toBe(2);
   });
 
@@ -24,7 +25,8 @@ describe("Notification", () => {
     vi.useFakeTimers();
     const onClose = vi.fn();
     const { unmount } = render(Notification, {
-      props: { defaultOpen: true, title: "到点通知", onClose },
+      props: { defaultOpen: true, onClose },
+      slots: { title: () => "到点通知" },
     });
     await nextTick();
     expect(screen.getByRole("status")).toBeInTheDocument();
@@ -38,7 +40,7 @@ describe("Notification", () => {
 
     // duration=0 不自动关闭
     const onClose2 = vi.fn();
-    render(Notification, { props: { defaultOpen: true, title: "常驻通知", duration: 0, onClose: onClose2 } });
+    render(Notification, { props: { defaultOpen: true, duration: 0, onClose: onClose2 }, slots: { title: () => "常驻通知" } });
     await nextTick();
     vi.advanceTimersByTime(60_000);
     await nextTick();
@@ -48,7 +50,7 @@ describe("Notification", () => {
 
   it("手动关闭：点击关闭按钮触发 close 并移除 DOM", async () => {
     const onClose = vi.fn();
-    render(Notification, { props: { defaultOpen: true, title: "手动通知", onClose } });
+    render(Notification, { props: { defaultOpen: true, onClose }, slots: { title: () => "手动通知" } });
     await userEvent.click(screen.getByRole("button", { name: "关闭通知" }));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("status")).toBeNull();
@@ -59,11 +61,11 @@ describe("Notification", () => {
     const Controlled = {
       props: { open: { type: Boolean, default: true } },
       emits: ["update:open"],
-      setup(props: { open: boolean }, { emit }: any) {
+      setup(props: { open: boolean }) {
         return () =>
           h(Notification, {
             open: props.open,
-            "onUpdate:open": (v: boolean) => emittedLog.push(v),
+            "onUpdate:open": (v: boolean | undefined) => emittedLog.push(v ?? false),
           }, { title: () => "受控通知" });
       },
       components: { Notification },
@@ -76,14 +78,15 @@ describe("Notification", () => {
   });
 
   it("非受控：defaultOpen 自管，点击关闭即移除", async () => {
-    render(Notification, { props: { defaultOpen: true, title: "非受控通知" } });
+    render(Notification, { props: { defaultOpen: true }, slots: { title: () => "非受控通知" } });
     await userEvent.click(screen.getByRole("button", { name: "关闭通知" }));
     expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("无障碍：role=status 进入 live region，不抢焦点；状态圆点并入标题行", () => {
-    render(Notification, { props: { defaultOpen: true, title: "无障碍通知" } });
-    const status = screen.getByRole("status", { name: "无障碍通知" });
+    render(Notification, { props: { defaultOpen: true }, slots: { title: () => "无障碍通知" } });
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("无障碍通知");
     expect(status).toHaveClass("ax-notification");
     expect(document.activeElement).not.toBe(status);
     expect(status.querySelector(".ax-notification__dot")).toBeInTheDocument();
