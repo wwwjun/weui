@@ -86,7 +86,7 @@ const NAME_ALIASES = {
   CheckGroup: ["Check"],
   Radio: ["Check"],
   Row: ["Grid"],
-  Layout: ["Skeleton"],
+  Layout: ["Grid"],
   AvatarGroup: ["Avatar"],
   Portal: ["floating"],
   Floating: ["floating"],
