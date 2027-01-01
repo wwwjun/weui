@@ -64,6 +64,7 @@
   Popover / Dropdown 的 Esc 与点击外部关闭、统计数值的趋势强制带「上升 / 下降」文字等，
   并且 450 个单元测试全部通过（见仓库 <code>PROGRESS.md</code>）。
 </p>
-<Alert variant="info" title="适用场景">
+<Alert variant="info">
+  {#snippet title()}适用场景{/snippet}
   内容型中后台、展览展示与阅读类界面。若你需要高信息密度的仪表盘，本库的克制取值同样适用，但复杂图表请自行补充。
 </Alert>
