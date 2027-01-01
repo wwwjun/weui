@@ -1,0 +1,38 @@
+{
+  "name": "@weui-skill/styles",
+  "version": "0.1.0",
+  "description": "WeUI-skill 规范样式单一来源：组件 CSS（ax- BEM）、base、recipes、tokens 与生成的主题；三库样式资产均由 scripts/sync-styles.mjs 从本包生成；在线文档：https://wwwjun.github.io/WeUI-skill/styles/",
+  "homepage": "https://wwwjun.github.io/WeUI-skill/styles/",
+  "type": "module",
+  "exports": {
+    ".": "./style.css",
+    "./base.css": "./base.css",
+    "./style.css": "./style.css",
+    "./components/*": "./components/*",
+    "./recipes/*": "./recipes/*",
+    "./tokens/*": "./tokens/*",
+    "./themes/*": "./themes/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "base.css",
+    "style.css",
+    "components",
+    "recipes",
+    "tokens",
+    "themes"
+  ],
+  "scripts": {
+    "build": "node scripts/build-themes.mjs",
+    "sync": "node scripts/sync-styles.mjs",
+    "sync:check": "node scripts/sync-styles.mjs --check",
+    "site": "node scripts/build-site.mjs",
+    "prepack": "node scripts/release.mjs pack-rewrite",
+    "postpack": "node scripts/release.mjs pack-restore",
+    "version": "changeset version",
+    "release": "npm run build && changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.2.0"
+  }
+}
