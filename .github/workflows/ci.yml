@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: 安装依赖（npm workspaces）
+        run: npm ci
+      - name: 构建核心层（三库与文档站共享依赖）
+        run: npm run build:core
+      - name: 规范与一致性校验（主题生成 + 样式单一来源 + 三库一致性 + 契约覆盖）
+        run: npm run verify
+      - name: 类型检查
+        run: npm run typecheck
+      - name: 单元测试
+        run: npm run test
+      - name: 构建组件库与入口自检
+        run: npm run build

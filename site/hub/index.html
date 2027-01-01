@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WeUI-skill · 设计规范与生态总览</title>
+<meta name="description" content="WeUI 生态总入口：平台中立的 UI 设计规范 WeUI-skill，以及在线的 React / Vue / Svelte 组件库文档、WeUI-core 核心层与 WeUI-styles 样式包，可在一页内切换。">
+<meta name="color-scheme" content="light dark">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("weui-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+  :root {
+    --bg: #F7F4ED; --surface: #FFFDF8; --muted: #EFE9DE;
+    --text: #2E2C27; --text-muted: #6F6A5F; --inverse: #FBF8F0;
+    --border: #DCD3C3; --border-strong: #8F8471;
+    --action: #43554A; --action-hover: #38483E; --on-action: #FBF8F0;
+    --danger: #9E3B2C; --warning: #8A5E20; --success: #4C6747;
+    --sel: #E4E9E0;
+    --font-heading: "Songti SC", "Source Han Serif SC", "Noto Serif SC", serif;
+    --font-body: "PingFang SC", "Source Han Sans SC", "Noto Sans SC", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    --radius: 2px;
+    --header-h: 56px; --bar-h: 42px;
+  }
+  [data-theme="dark"] {
+    --bg: #15130F; --surface: #1C1914; --muted: #25211A;
+    --text: #EDE6D8; --text-muted: #9C9384; --inverse: #15130F;
+    --border: #2F2A22; --border-strong: #807868;
+    --action: #9DB4A6; --action-hover: #B0C4B8; --on-action: #15130F;
+    --danger: #D27A68; --warning: #D2A45C; --success: #9CB894;
+    --sel: #2E3A32;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 400 16px/1.75 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  body.is-stage { overflow: hidden; }
+  a { color: inherit; }
+  ::selection { background: var(--sel); }
+  :focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+  h1, h2, h3 { margin: 0; font-family: var(--font-heading); font-weight: 500; line-height: 1.3; }
+  p { margin: 0; }
+  button { font-family: inherit; }
+  code, .mono { font-family: var(--font-mono); }
+
+  /* ---------- 顶栏 + 项目切换 ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    height: var(--header-h);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    height: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .brand {
+    display: inline-flex; align-items: baseline; gap: 8px; text-decoration: none;
+    font-family: var(--font-heading); font-size: 18px; font-weight: 500; white-space: nowrap;
+  }
+  .brand small { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); font-weight: 400; }
+  .switcher {
+    display: flex; align-items: center; gap: 2px; min-width: 0;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .switcher::-webkit-scrollbar { display: none; }
+  .switch-tab {
+    position: relative; flex: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; border: 0; border-radius: var(--radius);
+    background: transparent; color: var(--text-muted); cursor: pointer;
+    font-size: 14px; line-height: 1.4; white-space: nowrap;
+    transition: color .18s, background .18s;
+  }
+  .switch-tab:hover { color: var(--text); background: var(--muted); }
+  .switch-tab[aria-selected="true"] { color: var(--action); font-weight: 500; background: var(--muted); }
+  .switch-tab[aria-selected="true"]::after {
+    content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: var(--action);
+  }
+  .switch-tab .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .45; }
+  .switch-tab[aria-selected="true"] .dot { opacity: 1; }
+  .top-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .tool-btn {
+    height: 32px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border); border-radius: var(--radius); background: transparent;
+    color: var(--text-muted); font-size: 12px; letter-spacing: .06em; text-decoration: none; cursor: pointer;
+  }
+  .tool-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+  /* ---------- 总览 ---------- */
+  #overview { max-width: 1040px; margin: 0 auto; padding: 0 32px 64px; }
+  #overview[hidden] { display: none; }
+  .hero { padding: 80px 0 16px; max-width: 780px; }
+  .kicker {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+  .hero h1 { font-size: clamp(34px, 5.4vw, 50px); line-height: 1.16; letter-spacing: -.01em; margin: 14px 0 18px; }
+  .hero .lead { font-size: 18px; line-height: 1.85; color: var(--text-muted); max-width: 640px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 38px; padding: 0 18px; border: 1px solid var(--border-strong);
+    border-radius: var(--radius); background: transparent; color: var(--text);
+    font-size: 14px; letter-spacing: .05em; text-decoration: none; cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  .btn:hover { background: var(--muted); }
+  .btn-primary { background: var(--action); border-color: var(--action); color: var(--on-action); }
+  .btn-primary:hover { background: var(--action-hover); border-color: var(--action-hover); }
+  .btn-ghost { border-color: transparent; padding: 0 10px; color: var(--text-muted); }
+  .btn-ghost:hover { color: var(--text); background: transparent; }
+
+  section { padding: 56px 0 0; }
+  .section-head { margin-bottom: 24px; }
+  .section-head h2 { font-size: 26px; margin: 8px 0 8px; }
+  .section-head p { color: var(--text-muted); font-size: 15px; max-width: 680px; }
+
+  .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .project-card {
+    position: relative; display: flex; flex-direction: column; gap: 8px;
+    padding: 22px 22px 18px; border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); transition: border-color .2s;
+  }
+  .project-card:hover { border-color: var(--action); }
+  .project-card.is-current { border-color: var(--action); box-shadow: inset 3px 0 0 var(--action); }
+  .project-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .project-top h3 { font-size: 19px; }
+  .badge {
+    flex: none; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+    border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; white-space: nowrap;
+  }
+  .project-card.is-current .badge { color: var(--action); border-color: var(--action); }
+  .project-desc { font-size: 14px; color: var(--text-muted); line-height: 1.75; }
+  .project-url {
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .project-url:empty { display: none; }
+  .project-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .mini-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 30px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius);
+    background: transparent; color: var(--text); font-size: 12px; letter-spacing: .05em;
+    text-decoration: none; cursor: pointer;
+  }
+  .mini-btn:hover { border-color: var(--action); color: var(--action); }
+  .mini-btn.primary { background: var(--action); border-color: var(--action); color: var(--on-action); }
+  .mini-btn.primary:hover { background: var(--action-hover); border-color: var(--action-hover); color: var(--on-action); }
+
+  .styles-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .style-card {
+    display: flex; flex-direction: column; gap: 8px; padding: 24px;
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+    text-decoration: none; transition: border-color .2s;
+  }
+  .style-card:hover { border-color: var(--action); }
+  .style-card h3 { font-size: 20px; }
+  .style-card p { font-size: 14px; color: var(--text-muted); line-height: 1.75; }
+  .swatch { display: flex; gap: 4px; margin-top: 8px; }
+  .swatch span { width: 18px; height: 18px; border: 1px solid var(--border); }
+  .style-card .go { font-size: 12px; letter-spacing: .08em; color: var(--action); margin-top: 6px; }
+
+  .install {
+    margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
+  }
+  .install code { color: var(--text); }
+  .copy-btn {
+    margin-left: auto; height: 28px; padding: 0 10px; border: 1px solid var(--border);
+    border-radius: var(--radius); background: transparent; color: var(--text-muted); font-size: 12px; cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center;
+    font-size: 13px; color: var(--text-muted);
+  }
+  footer a { text-decoration: none; border-bottom: 1px solid var(--border); padding-bottom: 1px; }
+  footer a:hover { color: var(--text); border-color: var(--text); }
+  footer .spacer { margin-left: auto; }
+
+  /* ---------- 项目舞台（iframe 切换） ---------- */
+  #stage-view { position: fixed; top: var(--header-h); left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; }
+  #stage-view[hidden] { display: none; }
+  .stage-bar {
+    flex: none; height: var(--bar-h); display: flex; align-items: center; gap: 12px;
+    padding: 0 20px; border-bottom: 1px solid var(--border); background: var(--surface);
+    font-size: 12px; color: var(--text-muted);
+  }
+  .stage-bar strong { color: var(--text); font-family: var(--font-heading); font-size: 14px; font-weight: 500; }
+  .stage-url {
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .stage-actions { margin-left: auto; display: flex; gap: 8px; flex: none; }
+  .stage-frame-wrap { position: relative; flex: 1; min-height: 0; background: var(--bg); }
+  #stage-frame { width: 100%; height: 100%; border: 0; display: block; }
+  .stage-loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: var(--bg); color: var(--text-muted); font-size: 13px;
+    transition: opacity .25s; pointer-events: none;
+  }
+  .stage-loading.is-hidden { opacity: 0; visibility: hidden; }
+  .stage-loading::before {
+    content: ""; width: 16px; height: 16px; border: 1px solid currentColor; border-inline-end-color: transparent;
+    border-radius: 50%; animation: ax-spin 1s linear infinite;
+  }
+  @keyframes ax-spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) {
+    .project-grid, .styles-grid { grid-template-columns: 1fr; }
+    .topbar-inner { padding: 0 16px; gap: 12px; }
+    .brand small { display: none; }
+    #overview { padding: 0 20px 48px; }
+    .hero { padding-top: 52px; }
+  }
+  @media (max-width: 640px) {
+    .top-tools .tool-btn[href] { display: none; }
+    .stage-url { display: none; }
+    .stage-bar { padding: 0 12px; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/" aria-label="WeUI 生态总览">WeUI <small>design system</small></a>
+      <nav class="switcher" role="tablist" aria-label="切换项目">
+        <button class="switch-tab" role="tab" id="tab-overview" data-view="overview" aria-selected="true" aria-controls="overview"><span class="dot" aria-hidden="true"></span>总览</button>
+        <button class="switch-tab" role="tab" id="tab-react" data-view="react" aria-selected="false"><span class="dot" aria-hidden="true"></span>React</button>
+        <button class="switch-tab" role="tab" id="tab-vue" data-view="vue" aria-selected="false"><span class="dot" aria-hidden="true"></span>Vue</button>
+        <button class="switch-tab" role="tab" id="tab-svelte" data-view="svelte" aria-selected="false"><span class="dot" aria-hidden="true"></span>Svelte</button>
+        <button class="switch-tab" role="tab" id="tab-core" data-view="core" aria-selected="false"><span class="dot" aria-hidden="true"></span>Core</button>
+        <button class="switch-tab" role="tab" id="tab-styles" data-view="styles" aria-selected="false"><span class="dot" aria-hidden="true"></span>Styles</button>
+      </nav>
+      <div class="top-tools">
+        <a class="tool-btn" href="https://github.com/wwwjun/weui" target="_blank" rel="noopener">GitHub</a>
+        <button class="tool-btn" type="button" id="theme-toggle" aria-label="切换深浅色">深浅切换</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ 总览（WeUI-skill 规范包） ============ -->
+    <div id="overview" role="tabpanel" aria-labelledby="tab-overview">
+      <section class="hero" aria-label="简介">
+        <p class="kicker">WeUI-skill · Design Tokens · 58 Components</p>
+        <h1>平台中立的 UI 设计规范</h1>
+        <p class="lead">58 类组件契约 × 2 套自包含风格包 × 机器可读验收清单。为「让 AI 生成规范、可落地的界面」而设计，不绑定任何技术框架；生态下的组件库文档、核心层与样式包站点，都可以在顶部一键切换、直接在页内打开。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#/react">进入 React 文档 →</a>
+          <button class="btn" type="button" id="hero-start">浏览全部项目</button>
+          <a class="btn btn-ghost" href="https://github.com/wwwjun/weui" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+        </div>
+        <div class="install">
+          <span>$</span><code>npx weui-skill init --tool claude</code>
+          <button class="copy-btn" type="button" id="copy-install">复制命令</button>
+        </div>
+      </section>
+
+      <section id="projects" aria-labelledby="projects-title">
+        <div class="section-head">
+          <p class="kicker">Projects</p>
+          <h2 id="projects-title">六个包，一个入口</h2>
+          <p>六个包同处一个 monorepo（<code>packages/*</code>），各有独立文档子站与 URL，并挂在同一站点子路径下；点击「站内打开」即可在上方舞台切换，不离开本页。</p>
+        </div>
+        <div class="project-grid">
+          <article class="project-card is-current" data-project="skill">
+            <div class="project-top"><h3>WeUI-skill</h3><span class="badge">规范包 · 当前页</span></div>
+            <p class="project-desc">平台中立的 UI 设计规范：58 类组件契约 × 2 套自包含风格包（极简 / 宋代美学），支持 Claude Code / Trae / Codex / Cursor / WorkBuddy 等 AI 工具。</p>
+            <div class="project-url">本页即 WeUI-skill 总入口 · npx weui-skill</div>
+            <div class="project-actions">
+              <button class="mini-btn primary" type="button" id="skill-styles">查看风格预览</button>
+              <a class="mini-btn" href="https://github.com/wwwjun/weui" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+            </div>
+          </article>
+
+          <article class="project-card" data-project="react">
+            <div class="project-top"><h3>WeUI-react</h3><span class="badge">React · 68 导出</span></div>
+            <p class="project-desc">宋代美学 React 组件库，68 个导出组件覆盖规范 58 类契约；在线文档含每组件实时示例与 API 表。</p>
+            <div class="project-url mono" data-url-slot="react"></div>
+            <div class="project-actions">
+              <button class="mini-btn primary" type="button" data-open="react">站内打开</button>
+              <a class="mini-btn" data-external="react" target="_blank" rel="noopener">新窗口 ↗</a>
+            </div>
+          </article>
+
+          <article class="project-card" data-project="vue">
+            <div class="project-top"><h3>WeUI-vue</h3><span class="badge">Vue3 · 66 组件</span></div>
+            <p class="project-desc">React 版的 Vue3 同构移植，共用同一套 CSS 与 ax- BEM 类名；在线文档含 v-model / 插槽 / 事件差异说明。</p>
+            <div class="project-url mono" data-url-slot="vue"></div>
+            <div class="project-actions">
+              <button class="mini-btn primary" type="button" data-open="vue">站内打开</button>
+              <a class="mini-btn" data-external="vue" target="_blank" rel="noopener">新窗口 ↗</a>
+            </div>
+          </article>
+
+          <article class="project-card" data-project="svelte">
+            <div class="project-top"><h3>WeUI-svelte</h3><span class="badge">Svelte 5 · 68 导出</span></div>
+            <p class="project-desc">React 版的 Svelte 5 + runes 全量移植，CSS 原样复用；在线文档展示运行态示例与 Svelte 专属 API。</p>
+            <div class="project-url mono" data-url-slot="svelte"></div>
+            <div class="project-actions">
+              <button class="mini-btn primary" type="button" data-open="svelte">站内打开</button>
+              <a class="mini-btn" data-external="svelte" target="_blank" rel="noopener">新窗口 ↗</a>
+            </div>
+          </article>
+
+          <article class="project-card" data-project="core">
+            <div class="project-top"><h3>WeUI-core</h3><span class="badge">核心层 · 13 模块</span></div>
+            <p class="project-desc">三库共用的框架无关核心实现：主题、日期、浮层定位、模态栈、表格 / 树 / 分页等 13 个纯逻辑模块，42 条单测。</p>
+            <div class="project-url mono" data-url-slot="core"></div>
+            <div class="project-actions">
+              <button class="mini-btn primary" type="button" data-open="core">站内打开</button>
+              <a class="mini-btn" data-external="core" target="_blank" rel="noopener">新窗口 ↗</a>
+            </div>
+          </article>
+
+          <article class="project-card" data-project="styles">
+            <div class="project-top"><h3>WeUI-styles</h3><span class="badge">样式单一来源</span></div>
+            <p class="project-desc">65 份组件 CSS、base、recipes、tokens 与生成主题的唯一权威源；带 Token 表与真实组件实时预览。</p>
+            <div class="project-url mono" data-url-slot="styles"></div>
+            <div class="project-actions">
+              <button class="mini-btn primary" type="button" data-open="styles">站内打开</button>
+              <a class="mini-btn" data-external="styles" target="_blank" rel="noopener">新窗口 ↗</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="style-packs" aria-labelledby="styles-title">
+        <div class="section-head">
+          <p class="kicker">Style Packs</p>
+          <h2 id="styles-title">两套自包含风格包</h2>
+          <p>规范包内置两套完整风格，共用同一组语义 token 名称与组件契约，换风格只换数值。</p>
+        </div>
+        <div class="styles-grid">
+          <a class="style-card" href="song-aesthetic/" target="_blank" rel="noopener">
+            <h3>宋代美学 Song Aesthetic</h3>
+            <p>克制留白：米白纸底 + 釉色一点，极浅纸影。适配品牌站、文化内容、阅读长页。</p>
+            <div class="swatch" aria-hidden="true"><span style="background:#F7F4ED"></span><span style="background:#2E2C27"></span><span style="background:#43554A"></span><span style="background:#B03A2E"></span></div>
+            <span class="go">进入预览 →</span>
+          </a>
+          <a class="style-card" href="minimal/" target="_blank" rel="noopener">
+            <h3>极简主义 Minimal</h3>
+            <p>结构即装饰：黑白灰 + 单一状态色，0 圆角、无阴影。适配工具类产品、编辑器、后台。</p>
+            <div class="swatch" aria-hidden="true"><span style="background:#FFFFFF"></span><span style="background:#0A0A0A"></span><span style="background:#666666"></span><span style="background:#C81E1E"></span></div>
+            <span class="go">进入预览 →</span>
+          </a>
+        </div>
+      </section>
+
+      <footer>
+        <a href="https://github.com/wwwjun/weui" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="https://www.npmjs.com/package/weui-skill" target="_blank" rel="noopener">npm: weui-skill</a>
+        <span class="spacer">WeUI-skill · 平台中立 UI 设计规范</span>
+      </footer>
+    </div>
+
+    <!-- ============ 舞台：站内切换的五个项目站点 ============ -->
+    <div id="stage-view" role="tabpanel" hidden>
+      <div class="stage-bar">
+        <strong id="stage-name">WeUI-react</strong>
+        <span class="stage-url" id="stage-url"></span>
+        <div class="stage-actions">
+          <button class="mini-btn" type="button" id="stage-reload">刷新</button>
+          <a class="mini-btn primary" id="stage-external" href="#" target="_blank" rel="noopener">新窗口打开 ↗</a>
+        </div>
+      </div>
+      <div class="stage-frame-wrap">
+        <iframe id="stage-frame" title="项目站点" src="about:blank" loading="lazy"></iframe>
+        <div class="stage-loading" id="stage-loading">正在载入项目站点…</div>
+      </div>
+    </div>
+  </main>
+
+<script>
+  (function () {
+    /* 各子站与总览同站：相对路径在总览页（/weui/）下解析为 /weui/<name>/，本地预览同样适用 */
+    var PROJECTS = {
+      react: { name: "WeUI-react", path: "react/" },
+      vue: { name: "WeUI-vue", path: "vue/" },
+      svelte: { name: "WeUI-svelte", path: "svelte/" },
+      core: { name: "WeUI-core", path: "core/" },
+      styles: { name: "WeUI-styles", path: "styles/" }
+    };
+    var PAGE_URL = window.location.href.split("#")[0];
+    Object.keys(PROJECTS).forEach(function (key) {
+      PROJECTS[key].url = new URL(PROJECTS[key].path, PAGE_URL).href;
+    });
+
+    var root = document.documentElement;
+    var overview = document.getElementById("overview");
+    var stageView = document.getElementById("stage-view");
+    var frame = document.getElementById("stage-frame");
+    var frameName = document.getElementById("stage-name");
+    var frameUrl = document.getElementById("stage-url");
+    var frameExternal = document.getElementById("stage-external");
+    var loading = document.getElementById("stage-loading");
+    var tabs = Array.prototype.slice.call(document.querySelectorAll(".switch-tab"));
+    var loadedView = null;
+
+    /* 填充卡片中的 URL 与跳转链接 */
+    Object.keys(PROJECTS).forEach(function (key) {
+      var p = PROJECTS[key];
+      var slot = document.querySelector('[data-url-slot="' + key + '"]');
+      if (slot) slot.textContent = p.url;
+      document.querySelectorAll('[data-external="' + key + '"]').forEach(function (a) { a.href = p.url; });
+    });
+
+    function currentView() {
+      var m = /^#\/([a-z-]+)/.exec(window.location.hash || "");
+      var view = m ? m[1] : "overview";
+      return view === "overview" || PROJECTS[view] ? view : "overview";
+    }
+
+    function showView(view, updateHash) {
+      if (view !== "overview" && !PROJECTS[view]) view = "overview";
+      var isOverview = view === "overview";
+      document.body.classList.toggle("is-stage", !isOverview);
+      overview.hidden = !isOverview;
+      stageView.hidden = isOverview;
+
+      tabs.forEach(function (tab) {
+        var active = tab.getAttribute("data-view") === view;
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+        tab.tabIndex = active ? 0 : -1;
+      });
+
+      if (!isOverview) {
+        var p = PROJECTS[view];
+        frameName.textContent = p.name;
+        frameUrl.textContent = p.url;
+        frameExternal.href = p.url;
+        frame.title = p.name + " 在线站点";
+        document.title = p.name + " · WeUI 生态";
+        if (loadedView !== view) {
+          loading.classList.remove("is-hidden");
+          frame.src = p.url;
+          loadedView = view;
+        }
+      } else {
+        document.title = "WeUI-skill · 设计规范与生态总览";
+        if (updateHash === false) window.scrollTo({ top: 0 });
+      }
+
+      if (updateHash !== false) {
+        var hash = isOverview ? "#/" : "#/" + view;
+        if (window.location.hash !== hash) window.history.replaceState(null, "", hash);
+      }
+    }
+
+    function navigate(view) {
+      var hash = view === "overview" ? "#/" : "#/" + view;
+      if (window.location.hash !== hash) {
+        window.location.hash = hash;
+      } else {
+        showView(view);
+      }
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () { navigate(tab.getAttribute("data-view")); });
+      tab.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        var i = tabs.indexOf(tab);
+        var next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+        next.focus();
+        navigate(next.getAttribute("data-view"));
+      });
+    });
+
+    document.querySelectorAll("[data-open]").forEach(function (btn) {
+      btn.addEventListener("click", function () { navigate(btn.getAttribute("data-open")); });
+    });
+
+    document.getElementById("hero-start").addEventListener("click", function () {
+      document.getElementById("projects").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    document.getElementById("skill-styles").addEventListener("click", function () {
+      document.getElementById("style-packs").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    var copyBtn = document.getElementById("copy-install");
+    copyBtn.addEventListener("click", function () {
+      var cmd = "npx weui-skill init --tool claude";
+      function done() {
+        copyBtn.textContent = "已复制 ✓";
+        setTimeout(function () { copyBtn.textContent = "复制命令"; }, 1600);
+      }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = cmd; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(done, fallback);
+      } else { fallback(); }
+    });
+
+    frame.addEventListener("load", function () {
+      if (frame.src === "about:blank") return;
+      loading.classList.add("is-hidden");
+    });
+    document.getElementById("stage-reload").addEventListener("click", function () {
+      if (!frame.src || frame.src === "about:blank") return;
+      loading.classList.remove("is-hidden");
+      frame.src = frame.src;
+    });
+
+    document.getElementById("theme-toggle").addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("weui-theme", next); } catch (e) {}
+    });
+
+    window.addEventListener("hashchange", function () {
+      showView(currentView(), false);
+    });
+
+    showView(currentView(), false);
+  })();
+</script>
+</body>
+</html>
