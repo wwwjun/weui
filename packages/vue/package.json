@@ -1,0 +1,397 @@
+{
+  "name": "@weui-skill/vue",
+  "version": "0.1.0",
+  "description": "宋代美学风格的 Vue3 组件库（@weui-skill/react 的 Vue 版本）：组件样式与主题与 React 版完全同源，ax- BEM 类名一致，换风格只换主题文件；在线文档：https://wwwjun.github.io/WeUI-vue/",
+  "homepage": "https://wwwjun.github.io/WeUI-vue/",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:wwwjun/WeUI-vue.git"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./themes/*": "./dist/themes/*",
+    "./package.json": "./package.json",
+    "./components/Icon": {
+      "types": "./dist/components/Icon/index.d.ts",
+      "import": "./dist/components/Icon/index.js"
+    },
+    "./components/Icon/style": "./dist/components/Icon/style.js",
+    "./components/Button": {
+      "types": "./dist/components/Button/index.d.ts",
+      "import": "./dist/components/Button/index.js"
+    },
+    "./components/Button/style": "./dist/components/Button/style.js",
+    "./components/Spinner": {
+      "types": "./dist/components/Spinner/index.d.ts",
+      "import": "./dist/components/Spinner/index.js"
+    },
+    "./components/Spinner/style": "./dist/components/Spinner/style.js",
+    "./components/Link": {
+      "types": "./dist/components/Link/index.d.ts",
+      "import": "./dist/components/Link/index.js"
+    },
+    "./components/Link/style": "./dist/components/Link/style.js",
+    "./components/Typography": {
+      "types": "./dist/components/Typography/index.d.ts",
+      "import": "./dist/components/Typography/index.js"
+    },
+    "./components/Typography/style": "./dist/components/Typography/style.js",
+    "./components/Grid": {
+      "types": "./dist/components/Grid/index.d.ts",
+      "import": "./dist/components/Grid/index.js"
+    },
+    "./components/Grid/style": "./dist/components/Grid/style.js",
+    "./components/Field": {
+      "types": "./dist/components/Field/index.d.ts",
+      "import": "./dist/components/Field/index.js"
+    },
+    "./components/Field/style": "./dist/components/Field/style.js",
+    "./components/Input": {
+      "types": "./dist/components/Input/index.d.ts",
+      "import": "./dist/components/Input/index.js"
+    },
+    "./components/Input/style": "./dist/components/Input/style.js",
+    "./components/Textarea": {
+      "types": "./dist/components/Textarea/index.d.ts",
+      "import": "./dist/components/Textarea/index.js"
+    },
+    "./components/Textarea/style": "./dist/components/Textarea/style.js",
+    "./components/Check": {
+      "types": "./dist/components/Check/index.d.ts",
+      "import": "./dist/components/Check/index.js"
+    },
+    "./components/Check/style": "./dist/components/Check/style.js",
+    "./components/Switch": {
+      "types": "./dist/components/Switch/index.d.ts",
+      "import": "./dist/components/Switch/index.js"
+    },
+    "./components/Switch/style": "./dist/components/Switch/style.js",
+    "./components/Tag": {
+      "types": "./dist/components/Tag/index.d.ts",
+      "import": "./dist/components/Tag/index.js"
+    },
+    "./components/Tag/style": "./dist/components/Tag/style.js",
+    "./components/Segmented": {
+      "types": "./dist/components/Segmented/index.d.ts",
+      "import": "./dist/components/Segmented/index.js"
+    },
+    "./components/Segmented/style": "./dist/components/Segmented/style.js",
+    "./components/Rate": {
+      "types": "./dist/components/Rate/index.d.ts",
+      "import": "./dist/components/Rate/index.js"
+    },
+    "./components/Rate/style": "./dist/components/Rate/style.js",
+    "./components/InputNumber": {
+      "types": "./dist/components/InputNumber/index.d.ts",
+      "import": "./dist/components/InputNumber/index.js"
+    },
+    "./components/InputNumber/style": "./dist/components/InputNumber/style.js",
+    "./components/Slider": {
+      "types": "./dist/components/Slider/index.d.ts",
+      "import": "./dist/components/Slider/index.js"
+    },
+    "./components/Slider/style": "./dist/components/Slider/style.js",
+    "./components/Search": {
+      "types": "./dist/components/Search/index.d.ts",
+      "import": "./dist/components/Search/index.js"
+    },
+    "./components/Search/style": "./dist/components/Search/style.js",
+    "./components/AutoComplete": {
+      "types": "./dist/components/AutoComplete/index.d.ts",
+      "import": "./dist/components/AutoComplete/index.js"
+    },
+    "./components/AutoComplete/style": "./dist/components/AutoComplete/style.js",
+    "./components/Upload": {
+      "types": "./dist/components/Upload/index.d.ts",
+      "import": "./dist/components/Upload/index.js"
+    },
+    "./components/Upload/style": "./dist/components/Upload/style.js",
+    "./components/Form": {
+      "types": "./dist/components/Form/index.d.ts",
+      "import": "./dist/components/Form/index.js"
+    },
+    "./components/Form/style": "./dist/components/Form/style.js",
+    "./components/Calendar": {
+      "types": "./dist/components/Calendar/index.d.ts",
+      "import": "./dist/components/Calendar/index.js"
+    },
+    "./components/Calendar/style": "./dist/components/Calendar/style.js",
+    "./components/Transfer": {
+      "types": "./dist/components/Transfer/index.d.ts",
+      "import": "./dist/components/Transfer/index.js"
+    },
+    "./components/Transfer/style": "./dist/components/Transfer/style.js",
+    "./components/Tree": {
+      "types": "./dist/components/Tree/index.d.ts",
+      "import": "./dist/components/Tree/index.js"
+    },
+    "./components/Tree/style": "./dist/components/Tree/style.js",
+    "./components/TreeSelect": {
+      "types": "./dist/components/TreeSelect/index.d.ts",
+      "import": "./dist/components/TreeSelect/index.js"
+    },
+    "./components/TreeSelect/style": "./dist/components/TreeSelect/style.js",
+    "./components/Cascader": {
+      "types": "./dist/components/Cascader/index.d.ts",
+      "import": "./dist/components/Cascader/index.js"
+    },
+    "./components/Cascader/style": "./dist/components/Cascader/style.js",
+    "./components/Table": {
+      "types": "./dist/components/Table/index.d.ts",
+      "import": "./dist/components/Table/index.js"
+    },
+    "./components/Table/style": "./dist/components/Table/style.js",
+    "./components/Divider": {
+      "types": "./dist/components/Divider/index.d.ts",
+      "import": "./dist/components/Divider/index.js"
+    },
+    "./components/Divider/style": "./dist/components/Divider/style.js",
+    "./components/Avatar": {
+      "types": "./dist/components/Avatar/index.d.ts",
+      "import": "./dist/components/Avatar/index.js"
+    },
+    "./components/Avatar/style": "./dist/components/Avatar/style.js",
+    "./components/Badge": {
+      "types": "./dist/components/Badge/index.d.ts",
+      "import": "./dist/components/Badge/index.js"
+    },
+    "./components/Badge/style": "./dist/components/Badge/style.js",
+    "./components/Card": {
+      "types": "./dist/components/Card/index.d.ts",
+      "import": "./dist/components/Card/index.js"
+    },
+    "./components/Card/style": "./dist/components/Card/style.js",
+    "./components/Alert": {
+      "types": "./dist/components/Alert/index.d.ts",
+      "import": "./dist/components/Alert/index.js"
+    },
+    "./components/Alert/style": "./dist/components/Alert/style.js",
+    "./components/Empty": {
+      "types": "./dist/components/Empty/index.d.ts",
+      "import": "./dist/components/Empty/index.js"
+    },
+    "./components/Empty/style": "./dist/components/Empty/style.js",
+    "./components/Kbd": {
+      "types": "./dist/components/Kbd/index.d.ts",
+      "import": "./dist/components/Kbd/index.js"
+    },
+    "./components/Kbd/style": "./dist/components/Kbd/style.js",
+    "./components/Tabs": {
+      "types": "./dist/components/Tabs/index.d.ts",
+      "import": "./dist/components/Tabs/index.js"
+    },
+    "./components/Tabs/style": "./dist/components/Tabs/style.js",
+    "./components/Breadcrumb": {
+      "types": "./dist/components/Breadcrumb/index.d.ts",
+      "import": "./dist/components/Breadcrumb/index.js"
+    },
+    "./components/Breadcrumb/style": "./dist/components/Breadcrumb/style.js",
+    "./components/List": {
+      "types": "./dist/components/List/index.d.ts",
+      "import": "./dist/components/List/index.js"
+    },
+    "./components/List/style": "./dist/components/List/style.js",
+    "./components/Accordion": {
+      "types": "./dist/components/Accordion/index.d.ts",
+      "import": "./dist/components/Accordion/index.js"
+    },
+    "./components/Accordion/style": "./dist/components/Accordion/style.js",
+    "./components/Steps": {
+      "types": "./dist/components/Steps/index.d.ts",
+      "import": "./dist/components/Steps/index.js"
+    },
+    "./components/Steps/style": "./dist/components/Steps/style.js",
+    "./components/Progress": {
+      "types": "./dist/components/Progress/index.d.ts",
+      "import": "./dist/components/Progress/index.js"
+    },
+    "./components/Progress/style": "./dist/components/Progress/style.js",
+    "./components/Skeleton": {
+      "types": "./dist/components/Skeleton/index.d.ts",
+      "import": "./dist/components/Skeleton/index.js"
+    },
+    "./components/Skeleton/style": "./dist/components/Skeleton/style.js",
+    "./components/Statistic": {
+      "types": "./dist/components/Statistic/index.d.ts",
+      "import": "./dist/components/Statistic/index.js"
+    },
+    "./components/Statistic/style": "./dist/components/Statistic/style.js",
+    "./components/Timeline": {
+      "types": "./dist/components/Timeline/index.d.ts",
+      "import": "./dist/components/Timeline/index.js"
+    },
+    "./components/Timeline/style": "./dist/components/Timeline/style.js",
+    "./components/Descriptions": {
+      "types": "./dist/components/Descriptions/index.d.ts",
+      "import": "./dist/components/Descriptions/index.js"
+    },
+    "./components/Descriptions/style": "./dist/components/Descriptions/style.js",
+    "./components/Result": {
+      "types": "./dist/components/Result/index.d.ts",
+      "import": "./dist/components/Result/index.js"
+    },
+    "./components/Result/style": "./dist/components/Result/style.js",
+    "./components/Dropdown": {
+      "types": "./dist/components/Dropdown/index.d.ts",
+      "import": "./dist/components/Dropdown/index.js"
+    },
+    "./components/Dropdown/style": "./dist/components/Dropdown/style.js",
+    "./components/Tooltip": {
+      "types": "./dist/components/Tooltip/index.d.ts",
+      "import": "./dist/components/Tooltip/index.js"
+    },
+    "./components/Tooltip/style": "./dist/components/Tooltip/style.js",
+    "./components/Popover": {
+      "types": "./dist/components/Popover/index.d.ts",
+      "import": "./dist/components/Popover/index.js"
+    },
+    "./components/Popover/style": "./dist/components/Popover/style.js",
+    "./components/Popconfirm": {
+      "types": "./dist/components/Popconfirm/index.d.ts",
+      "import": "./dist/components/Popconfirm/index.js"
+    },
+    "./components/Popconfirm/style": "./dist/components/Popconfirm/style.js",
+    "./components/Select": {
+      "types": "./dist/components/Select/index.d.ts",
+      "import": "./dist/components/Select/index.js"
+    },
+    "./components/Select/style": "./dist/components/Select/style.js",
+    "./components/Menu": {
+      "types": "./dist/components/Menu/index.d.ts",
+      "import": "./dist/components/Menu/index.js"
+    },
+    "./components/Menu/style": "./dist/components/Menu/style.js",
+    "./components/Modal": {
+      "types": "./dist/components/Modal/index.d.ts",
+      "import": "./dist/components/Modal/index.js"
+    },
+    "./components/Modal/style": "./dist/components/Modal/style.js",
+    "./components/Drawer": {
+      "types": "./dist/components/Drawer/index.d.ts",
+      "import": "./dist/components/Drawer/index.js"
+    },
+    "./components/Drawer/style": "./dist/components/Drawer/style.js",
+    "./components/Toast": {
+      "types": "./dist/components/Toast/index.d.ts",
+      "import": "./dist/components/Toast/index.js"
+    },
+    "./components/Toast/style": "./dist/components/Toast/style.js",
+    "./components/Notification": {
+      "types": "./dist/components/Notification/index.d.ts",
+      "import": "./dist/components/Notification/index.js"
+    },
+    "./components/Notification/style": "./dist/components/Notification/style.js",
+    "./components/Pagination": {
+      "types": "./dist/components/Pagination/index.d.ts",
+      "import": "./dist/components/Pagination/index.js"
+    },
+    "./components/Pagination/style": "./dist/components/Pagination/style.js",
+    "./components/Anchor": {
+      "types": "./dist/components/Anchor/index.d.ts",
+      "import": "./dist/components/Anchor/index.js"
+    },
+    "./components/Anchor/style": "./dist/components/Anchor/style.js",
+    "./components/Carousel": {
+      "types": "./dist/components/Carousel/index.d.ts",
+      "import": "./dist/components/Carousel/index.js"
+    },
+    "./components/Carousel/style": "./dist/components/Carousel/style.js",
+    "./components/Image": {
+      "types": "./dist/components/Image/index.d.ts",
+      "import": "./dist/components/Image/index.js"
+    },
+    "./components/Image/style": "./dist/components/Image/style.js",
+    "./components/TimePicker": {
+      "types": "./dist/components/TimePicker/index.d.ts",
+      "import": "./dist/components/TimePicker/index.js"
+    },
+    "./components/TimePicker/style": "./dist/components/TimePicker/style.js",
+    "./components/BackTop": {
+      "types": "./dist/components/BackTop/index.d.ts",
+      "import": "./dist/components/BackTop/index.js"
+    },
+    "./components/BackTop/style": "./dist/components/BackTop/style.js",
+    "./components/FloatButton": {
+      "types": "./dist/components/FloatButton/index.d.ts",
+      "import": "./dist/components/FloatButton/index.js"
+    },
+    "./components/FloatButton/style": "./dist/components/FloatButton/style.js",
+    "./components/Banner": {
+      "types": "./dist/components/Banner/index.d.ts",
+      "import": "./dist/components/Banner/index.js"
+    },
+    "./components/Banner/style": "./dist/components/Banner/style.js",
+    "./components/DatePicker": {
+      "types": "./dist/components/DatePicker/index.d.ts",
+      "import": "./dist/components/DatePicker/index.js"
+    },
+    "./components/DatePicker/style": "./dist/components/DatePicker/style.js",
+    "./resolver": {
+      "types": "./dist/resolver.d.ts",
+      "import": "./dist/resolver.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "*.css",
+    "**/*.css",
+    "**/style.js"
+  ],
+  "scripts": {
+    "themes": "node scripts/build-themes.mjs",
+    "entries": "node scripts/build-entries.mjs",
+    "predev": "npm run themes && npm run entries",
+    "prebuild": "npm run themes && npm run entries",
+    "pretest": "npm run themes && npm run entries",
+    "dev": "vite",
+    "docs": "vite --config docs/vite.config.ts",
+    "docs:build": "vite build --config docs/vite.config.ts",
+    "build": "vite build && node scripts/check-exports.mjs",
+    "check:on-demand": "node scripts/on-demand-check.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "vue-tsc --noEmit",
+    "verify": "node scripts/verify-css.mjs",
+    "pretypecheck": "npm run entries",
+    "prepack": "node scripts/release.mjs pack-rewrite",
+    "postpack": "node scripts/release.mjs pack-restore",
+    "version": "changeset version",
+    "release": "npm run build && changeset publish"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26"
+  },
+  "dependencies": {
+    "@weui-skill/core": "file:../WeUI-core",
+    "@weui-skill/styles": "file:../WeUI-styles"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.2.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/user-event": "^14.6.15",
+    "@testing-library/vue": "^8.1.0",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.0.4",
+    "jsdom": "^31.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "vite-plugin-dts": "^4.5.0",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.13",
+    "vue-tsc": "^3.2.1"
+  }
+}

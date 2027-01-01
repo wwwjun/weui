@@ -1,0 +1,12 @@
+node_modules/
+dist/
+src/styles/themes/
+*.log
+.DS_Store
+# scripts/build-entries.mjs 生成，不手改
+src/components/*/index.ts
+src/components/*/style.ts
+src/resolver-map.ts
+
+# 发布 prepack 改写备份（勿提交）
+.release-file-deps.json

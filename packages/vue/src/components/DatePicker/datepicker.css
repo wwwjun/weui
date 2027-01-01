@@ -1,0 +1,83 @@
+/* DatePicker：手输下划线输入 + 月历面板 */
+.ax-datepicker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ax-datepicker__input {
+  box-sizing: border-box;
+  width: var(--datepicker-w);
+  min-height: var(--size-control-md);
+  padding: 0 var(--space-lg) 0 var(--space-sm);
+  background: var(--color-surface);
+  border: 0;
+  border-bottom: var(--border-thin) solid var(--color-border);
+  border-radius: 0;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.ax-datepicker__input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.ax-datepicker__input:hover {
+  border-bottom-color: var(--color-border-strong);
+}
+
+.ax-datepicker__input:focus-visible {
+  outline: var(--border-medium) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ax-datepicker__input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ax-datepicker__icon {
+  position: absolute;
+  right: var(--space-xs);
+  display: inline-flex;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+/* 清空按钮：可点击；悬停组件时替换日历图标 */
+.ax-datepicker__clear {
+  box-sizing: border-box;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  display: none;
+}
+
+.ax-datepicker__clear:hover {
+  color: var(--color-text);
+}
+
+.ax-datepicker__clear:focus-visible {
+  outline: var(--border-medium) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ax-datepicker--clearable:hover .ax-datepicker__icon:not(.ax-datepicker__clear) {
+  display: none;
+}
+
+.ax-datepicker--clearable:hover .ax-datepicker__clear {
+  display: inline-flex;
+}
+
+.ax-datepicker__panel {
+  /* 浮层面板需自带底色与边框（.ax-floating 不提供外观），与其他浮层组件一致 */
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}

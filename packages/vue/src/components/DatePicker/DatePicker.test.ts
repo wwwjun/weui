@@ -1,0 +1,70 @@
+import { render, screen, fireEvent } from "@testing-library/vue";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import DatePicker from "./DatePicker.vue";
+
+describe("DatePicker", () => {
+  it("手输合法日期回车提交；非法不提交", async () => {
+    const onChange = vi.fn();
+    render(DatePicker, { attrs: { onChange } });
+    const input = screen.getByRole("combobox");
+    await userEvent.type(input, "2026-02-14{Enter}");
+    expect(onChange).toHaveBeenCalledWith("2026-02-14");
+    await userEvent.type(input, "13{Enter}");
+    expect(onChange).not.toHaveBeenCalledWith("2026-02-1413");
+  });
+
+  it("面板选日回填输入并关闭；aria-expanded 同步", async () => {
+    const onChange = vi.fn();
+    render(DatePicker, { props: { defaultValue: "2026-04-01" }, attrs: { onChange } });
+    const input = screen.getByRole("combobox");
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(input);
+    expect(input).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(screen.getByRole("gridcell", { name: "18" }));
+    expect(onChange).toHaveBeenCalledWith("2026-04-18");
+    expect(input).toHaveValue("2026-04-18");
+    expect(input).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("Esc 关闭面板；disabledDate 日在面板中不可选", async () => {
+    const onChange = vi.fn();
+    render(DatePicker, {
+      props: { defaultValue: "2026-06-01", disabledDate: (d: Date) => d.getDate() === 10 },
+      attrs: { onChange },
+    });
+    const input = screen.getByRole("combobox");
+    await userEvent.click(input);
+    await fireEvent.keyDown(input, { key: "Escape" });
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(input);
+    // 禁用日点击不选中也不关闭
+    await userEvent.click(document.querySelector<HTMLElement>("[data-date='2026-06-10']")!);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(input).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("allowClear：悬停出现清空按钮，清空回调空串且面板不关", async () => {
+    const onChange = vi.fn();
+    const { container } = render(DatePicker, {
+      props: { allowClear: true, defaultValue: "2026-03-15" },
+      attrs: { onChange },
+    });
+    const root = container.querySelector(".ax-datepicker")!;
+    // 有值 + allowClear 才有清空按钮；无值时不渲染
+    expect(root.querySelector(".ax-datepicker__clear")).not.toBeNull();
+    await userEvent.clear(screen.getByRole("combobox"));
+    expect(root.querySelector(".ax-datepicker__clear")).toBeNull();
+    await userEvent.type(screen.getByRole("combobox"), "2026-03-20");
+    const clear = root.querySelector<HTMLButtonElement>(".ax-datepicker__clear")!;
+    await fireEvent.mouseDown(clear);
+    expect(onChange).toHaveBeenLastCalledWith("");
+    expect(screen.getByRole("combobox")).toHaveValue("");
+  });
+
+  it("无 allowClear 时不渲染清空按钮，后缀为日历图标", () => {
+    const { container } = render(DatePicker, { props: { defaultValue: "2026-03-15" } });
+    expect(container.querySelector(".ax-datepicker__clear")).toBeNull();
+    expect(container.querySelector(".ax-datepicker__icon")).not.toBeNull();
+  });
+});
